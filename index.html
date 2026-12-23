@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Crease Cam · Film your nets from the right spot</title>
-<meta name="description" content="Crease Cam shows cricketers exactly where to put their phone at the nets to film their own batting and bowling. Your videos stay on your phone.">
-<meta property="og:title" content="Crease Cam">
-<meta property="og:description" content="Film your nets from the right spot. One camera spot for batting and bowling, and your clips stay on your phone.">
-<meta property="og:image" content="https://nicdogalog-cloud.github.io/ruflo/images/guide-card.jpg">
+<title>Crease Cam · One tripod, behind the bowler</title>
+<meta name="description" content="Film your nets the easy way. One tripod behind the bowler's stumps, for batting and bowling. Your clips stay on your phone.">
+<meta property="og:title" content="Crease Cam · One tripod, behind the bowler">
+<meta property="og:description" content="One tripod behind the bowler's stumps, for batting and bowling. Your clips stay on your phone.">
+<meta property="og:image" content="images/nets-empty-lane.jpg">
 <meta name="theme-color" content="#0f1b2d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/icon-180.png">
@@ -15,10 +15,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Crease Cam">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230f1b2d'/%3E%3Cpath d='M7 13V7h6M27 7h6v6M33 27v6h-6M13 33H7v-6' fill='none' stroke='%23eef3ec' stroke-width='2.4'/%3E%3Cg fill='%23f2b705'%3E%3Crect x='13' y='15' width='3' height='13' rx='.8'/%3E%3Crect x='18.5' y='15' width='3' height='13' rx='.8'/%3E%3Crect x='24' y='15' width='3' height='13' rx='.8'/%3E%3Crect x='12.5' y='12' width='15' height='2' rx='1'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Mono:wght@500;600&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -26,232 +26,164 @@
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="Crease Cam home">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#0f1b2d"/><path d="M7 13V7h6M27 7h6v6M33 27v6h-6M13 33H7v-6" fill="none" stroke="#eef3ec" stroke-width="2.4"/><g fill="#f2b705"><rect x="13" y="15" width="3" height="13" rx=".8"/><rect x="18.5" y="15" width="3" height="13" rx=".8"/><rect x="24" y="15" width="3" height="13" rx=".8"/><rect x="12.5" y="12" width="15" height="2" rx="1"/></g></svg>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0f1b2d"/><path d="M7 13V7h6M27 7h6v6M33 27v6h-6M13 33H7v-6" fill="none" stroke="#eef3ec" stroke-width="2.4"/><g fill="#f2b705"><rect x="13" y="15" width="3" height="13" rx=".8"/><rect x="18.5" y="15" width="3" height="13" rx=".8"/><rect x="24" y="15" width="3" height="13" rx=".8"/><rect x="12.5" y="12" width="15" height="2" rx="1"/></g></svg>
       <span>Crease Cam</span>
     </a>
     <nav class="site-nav" aria-label="Main">
-      <a href="index.html#spots">The camera spot</a>
-      <a href="index.html#how">How it works</a>
+      <a href="index.html#setup">Set up</a>
+      <a href="index.html#sees">What it films</a>
       <a href="index.html#pricing">Pricing</a>
-      <a href="index.html#privacy">Privacy</a>
       <a href="help.html">Help</a>
     </nav>
-    <a class="btn btn-primary header-cta" href="https://www.instagram.com/creasecam07/" rel="noopener">Join the waitlist</a>
+    <a class="btn btn-yellow btn-sm" href="app/">Open the app</a>
   </div>
 </header>
 <!--HEADER-END-->
 
 <main>
-  <section class="hero on-navy">
+  <section class="hero">
     <div class="wrap">
-      <div>
-        <p class="label">Coming soon to iPhone and Android</p>
-        <h1 style="margin-top:20px">Film your nets from <em>the right spot.</em></h1>
-        <p class="lede">Crease Cam shows you exactly where to put your phone at the nets, so every clip of your batting or bowling is one you can actually learn from.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="https://www.instagram.com/creasecam07/" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1.1.4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1.1.4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1.1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1.1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 1.9a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6zm5.4-3.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>Follow @creasecam07</a>
-          <a class="btn btn-ghost" href="#spots">Where the phone goes</a>
+      <div class="hero-copy">
+        <p class="kicker">Film your nets the easy way</p>
+        <h1>One tripod.<br><span class="hl">Behind the bowler.</span></h1>
+        <p class="hero-sub">Put your phone on a tripod just behind the bowler's stumps. That one spot films your batting and your bowling, every session, from the same angle.</p>
+        <div class="actions">
+          <a class="btn btn-yellow" href="app/">Try the app free</a>
+          <a class="btn btn-line" href="https://www.instagram.com/creasecam07/" rel="noopener">Follow @creasecam07</a>
         </div>
-        <p class="hero-note"><strong>Want it on launch day?</strong> Send us a DM on Instagram saying "waitlist" and we'll message you when it's out.</p>
-        <ul class="hero-meta" role="list">
-          <li><b>1</b> camera spot</li>
-          <li><b>Free</b> to start</li>
-          <li>Clips stay <b>on your phone</b></li>
-        </ul>
+        <p class="small-print">Works in your phone's browser now. App Store and Google Play coming soon.</p>
       </div>
-      <figure class="viewfinder">
-        <img src="images/hero-batter-nets.jpg" width="1100" height="1529" alt="A batter in a helmet waits for the ball in an outdoor net, filmed from behind the bowler's stumps.">
-        <div class="vf-top" aria-hidden="true"><span class="rec">Rec</span><span>1080p · 60</span></div>
-        <div class="vf-bottom" aria-hidden="true"><span class="vf-spot">Batting · Zoom 3x</span><span>00:04</span></div>
+
+      <figure class="scene">
+        <svg class="scene-svg scene-wide" viewBox="0 40 1000 420" role="img" aria-labelledby="sceneTitle">
+          <title id="sceneTitle">Side view of a cricket net. The batter is at the far end. The phone sits on a tripod 1 to 2 metres behind the bowler's stumps, at head height, pointing down the pitch at the batter.</title>
+          <use href="#netScene" width="1000" height="520"/>
+        </svg>
+        <svg class="scene-svg scene-tight" viewBox="330 90 670 370" aria-hidden="true"><use href="#netScene" width="1000" height="520"/></svg>
+        <figcaption>Side view of a net. Not to scale.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="section problem">
+  <section class="band" id="setup">
     <div class="wrap">
-      <p class="problem-statement">Most net footage is filmed from the wrong place. <span>Too far away, too low, or at an angle that hides the thing you wanted to see.</span></p>
-      <div class="problem-body">
-        <p>A coach knows where to stand to see your front foot land or your head fall over. A phone propped against a kit bag doesn't.</p>
-        <p>A net has no safe space beside the batter, so Crease Cam uses one spot that works in every net: a tripod just behind the bowler's stumps. Set it up once and every session is worth watching back.</p>
+      <div class="head">
+        <p class="kicker">Set up</p>
+        <h2>Three steps. About a minute.</h2>
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="spots" style="padding-top:0">
-    <div class="wrap">
-      <div class="section-head split">
-        <p class="label">The camera spot</p>
-        <h2>One spot. Behind the bowler.</h2>
-        <p class="lede">Phone on a tripod, 1 to 2 metres behind the bowler's stumps. Same spot for batting and bowling. Just change the zoom.</p>
-      </div>
-      <div class="spot-layout">
-        <figure class="lane">
-          <svg class="lane-svg" viewBox="0 0 330 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top-down net lane: phone on a tripod 1 to 2 metres behind the bowler's stumps, filming down the pitch at the batter. The bowler runs in past it.">
- <rect width="330" height="900" fill="#1f6b3d" rx="10"/>
- <rect x="105" y="60" width="120" height="600" fill="#c8b27a"/>
- <rect x="95" y="40" width="140" height="630" fill="none" stroke="#eef3ec" stroke-width="4" stroke-dasharray="7 5"/>
- <text x="165" y="28" fill="#eef3ec" font-family="Public Sans, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="700">BATTER'S END</text>
- <g fill="#f2b705"><rect x="153" y="82" width="6" height="6"/><rect x="162" y="82" width="6" height="6"/><rect x="171" y="82" width="6" height="6"/></g>
- <line x1="115" y1="104" x2="215" y2="104" stroke="#fff" stroke-width="3"/>
- <circle cx="165" cy="96" r="12" fill="#e5372b"/>
- <line x1="115" y1="600" x2="215" y2="600" stroke="#fff" stroke-width="3"/>
- <g fill="#f2b705"><rect x="153" y="608" width="6" height="6"/><rect x="162" y="608" width="6" height="6"/><rect x="171" y="608" width="6" height="6"/></g>
- <path d="M165 676 L118 104 M165 676 L212 104" stroke="#f2b705" stroke-width="2" stroke-dasharray="6 6" opacity=".8"/>
- <circle cx="165" cy="676" r="22" fill="#f2b705"/>
- <g transform="translate(156 663)"><rect width="18" height="26" rx="4" fill="#0f1b2d"/><circle cx="9" cy="7" r="3" fill="#f2b705"/></g>
-  <text x="248" y="700" fill="#f2b705" font-family="Public Sans, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="700">1–2 m</text>
- <line x1="248" y1="614" x2="248" y2="676" stroke="#f2b705" stroke-width="2"/><line x1="240" y1="614" x2="256" y2="614" stroke="#f2b705" stroke-width="2"/><line x1="240" y1="676" x2="256" y2="676" stroke="#f2b705" stroke-width="2"/>
- <path d="M120 880 C 118 800 128 700 140 610" fill="none" stroke="#eef3ec" stroke-width="3" stroke-dasharray="4 8"/>
- <text x="60" y="790" fill="#eef3ec" font-family="Public Sans, Arial, sans-serif" font-size="15" text-anchor="middle">bowler's</text><text x="60" y="808" fill="#eef3ec" font-family="Public Sans, Arial, sans-serif" font-size="15" text-anchor="middle">run-up</text>
- <text x="165" y="740" fill="#f2b705" font-family="Public Sans, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="700">PHONE ON A TRIPOD</text>
- <text x="165" y="760" fill="#eef3ec" font-family="Public Sans, Arial, sans-serif" font-size="14" text-anchor="middle">behind the bowler's stumps</text>
-</svg>
-          <figcaption>Top-down view of a net lane. The bowler runs in past the tripod.</figcaption>
-        </figure>
-        <div class="spot-detail">
-          <h3>Set up</h3>
-          <ol class="setup" role="list">
-            <li>Put the tripod 1 to 2 m behind the bowler's stumps, in line with them.</li>
-            <li>Raise the phone to about head height, landscape, so it sees over the bowler.</li>
-            <li>Check the bowler has room to run past.</li>
-            <li>Turn on slow-mo (120 or 240 fps).</li>
-          </ol>
-          <div class="modes">
-            <div class="mode"><p class="mode-head"><b>Bowling</b><span>Zoom 1x</span></p><p class="mode-sub">Wide, so you and the whole pitch fit in.</p><ul><li>Last strides into the crease</li><li>Front foot landing and no-balls</li><li>Arm and release point</li><li>Line, and where it pitches</li><li>Follow-through</li></ul></div>
-            <div class="mode"><p class="mode-head"><b>Batting</b><span>Zoom 3x</span></p><p class="mode-sub">Tight on the batter, over the bowler's shoulder.</p><ul><li>Head still or falling over</li><li>Stance and trigger movement</li><li>Where the front foot goes</li><li>Straight bat or across the line</li><li>Balance at the end of the shot</li></ul></div>
-          </div>
-          <p class="spot-note">One honest limit: this angle is front-on, so it can't show a true side view of your stride or back-lift.</p>
+      <ol class="steps" role="list">
+        <li>
+          <span class="num">1</span>
+          <h3>Tripod behind the bowler's stumps</h3>
+          <p>1 to 2 metres back, in line with the stumps. Raise the phone to head height and turn it sideways.</p>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <h3>Pick batting or bowling</h3>
+          <p><b>Batting:</b> zoom 3x, tight on the batter.<br><b>Bowling:</b> zoom 1x, the whole pitch. The app sets it for you.</p>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <h3>Press record and play</h3>
+          <p>Film the whole set, then watch it back in slow motion. Leave the tripod where it is next time and your clips line up week to week.</p>
+        </li>
+      </ol>
+      <div class="card-row">
+        <img src="images/guide-card.jpg" width="800" height="1126" loading="lazy" alt="The Crease Cam guide card: one spot, behind the bowler. Tripod 1 to 2 metres behind the bowler's stumps, zoom 1x for bowling and 3x for batting.">
+        <div>
+          <h3>Keep the guide card in your kit bag</h3>
+          <p>The whole setup on one small card. Print it, or save it to your phone for the nets.</p>
+          <a class="btn btn-dark btn-sm" href="guide-card.pdf" download>Download the guide card (PDF)</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section on-navy" id="how">
+  <section class="sees" id="sees">
     <div class="wrap">
-      <div class="section-head">
-        <p class="label">How it works</p>
-        <h2>Set up in a minute.<br>Then just play.</h2>
+      <div class="head">
+        <p class="kicker">What it films</p>
+        <h2>Same spot. Two views.</h2>
+        <p class="lede">Your phone looks straight down the pitch. Change the zoom and it's ready for whatever you're working on.</p>
       </div>
-      <div class="steps-layout">
-        <ol class="steps" role="list">
-          <li><h3>Pick what you're working on</h3><p>Batting or bowling. The app sets the zoom for you: 3x for batting, 1x for bowling.</p></li>
-          <li><h3>Set up the tripod</h3><p>1 to 2 metres behind the bowler's stumps, phone at head height. A small phone tripod is all you need.</p></li>
-          <li><h3>Record your session</h3><p>Film as you normally would. No sensors and no account to set up.</p></li>
-          <li><h3>Watch it back properly</h3><p>Replay in slow motion and frame by frame to see exactly what happened on each ball.</p></li>
-        </ol>
-        <figure class="steps-photo">
-          <img src="images/guide-card.jpg" width="800" height="1126" loading="lazy" alt="The Crease Cam guide card: one spot, behind the bowler. Tripod 1 to 2 metres behind the bowler's stumps, zoom 1x for bowling and 3x for batting.">
-          <figcaption>The printed guide card</figcaption>
-        </figure>
+      <div class="views">
+        <article class="view">
+          <div class="frame">
+            <img src="images/hero-batter-nets.jpg" width="1100" height="1529" loading="lazy" alt="A batter in a net, filmed from behind the bowler's stumps at 3x zoom.">
+            <span class="tag">Batting · 3x</span>
+          </div>
+          <h3>Batting</h3>
+          <p>Tight on the batter, over the bowler's shoulder. Watch for your head position, your trigger move, where your front foot goes and a straight bat.</p>
+        </article>
+        <article class="view">
+          <div class="frame">
+            <img src="images/nets-empty-lane.jpg" width="1800" height="1202" loading="lazy" alt="Looking down an empty net lane from just behind the stumps at 1x zoom.">
+            <span class="tag">Bowling · 1x</span>
+          </div>
+          <h3>Bowling</h3>
+          <p>Wide, so you and the whole pitch fit in. Watch for your last strides, front foot landing, release point, and where the ball pitches.</p>
+        </article>
       </div>
+      <p class="note">One honest limit: this is a front-on view, so it can't show a true side view of your stride or back-lift.</p>
     </div>
   </section>
 
-  <section class="section summary">
+  <section class="band" id="pricing">
     <div class="wrap">
-      <div>
-        <div class="section-head" style="margin-bottom:0">
-          <p class="label">After every session</p>
-          <h2>One score. One thing to fix.</h2>
-          <p class="lede">When you finish, Crease Cam sums the session up on a single screen. No wall of stats, just the one change most worth making next time.</p>
-        </div>
-        <ul class="summary-points" role="list">
-          <li><b>Session score</b><span>A simple score out of 100 so you can see if you're improving.</span></li>
-          <li><b>Focus</b><span>The single thing to work on at your next net.</span></li>
-          <li><b>Your clips</b><span>Saved on your phone, organised by batting, bowling and date.</span></li>
-        </ul>
-      </div>
-      <div class="phone" role="img" aria-label="Example Crease Cam end screen: session score 78 out of 100, and one thing to work on, keep your head still.">
-        <div class="phone-screen">
-          <p class="ps-label">Session complete · Batting front</p>
-          <div class="ring">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(238,243,236,.12)" stroke-width="8"/><circle cx="60" cy="60" r="52" fill="none" stroke="#f2b705" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="71.9"/></svg>
-            <div class="ring-score"><strong>78</strong><span>of 100</span></div>
-          </div>
-          <div class="work-on">
-            <small>One thing to work on</small>
-            <b>Keep your head still</b>
-            <p>Your head drifts to the off side as the ball arrives. Stay level and watch it onto the bat.</p>
-          </div>
-          <div class="ps-btn">Watch your clips</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="pricing" style="padding-top:0">
-    <div class="wrap">
-      <div class="section-head split">
-        <p class="label">Pricing</p>
-        <h2>Free to start. Pro when you're serious.</h2>
-        <p class="lede">Everything you need to film your nets properly is free. Pro adds tools for comparing and marking up your clips.</p>
+      <div class="head">
+        <p class="kicker">Pricing</p>
+        <h2>Free to start.</h2>
       </div>
       <div class="plans">
         <article class="plan">
-          <div class="plan-head"><h3>Free</h3><span class="plan-tag">No account needed</span></div>
-          <div class="price"><strong>£0</strong><span>forever</span></div>
+          <h3>Free</h3>
+          <p class="price"><strong>£0</strong> forever</p>
           <ul>
-            <li>The guide card for the camera spot</li>
-            <li>Setup steps: where the tripod goes, how high, which zoom</li>
-            <li>Record, or pick a clip from your phone</li>
+            <li>The camera spot and guide card</li>
+            <li>Record at 1x or 3x</li>
             <li>Slow-motion and frame-by-frame replay</li>
+            <li>No account needed</li>
           </ul>
         </article>
-        <article class="plan pro">
-          <div class="plan-head"><h3>Pro</h3><span class="plan-tag">Launch price</span></div>
-          <div class="price"><strong>£3.99</strong><span>a month</span><span class="or">or £39.99 a year, about two months free</span></div>
+        <article class="plan plan-pro">
+          <h3>Pro</h3>
+          <p class="price"><strong>£3.99</strong> a month, or £39.99 a year</p>
           <ul>
             <li>Everything in Free</li>
-            <li>Side-by-side compare: this week against last week</li>
+            <li>This week and last week, side by side</li>
             <li>Draw lines and angles on a paused frame</li>
-            <li>Saved sessions with notes, organised by date</li>
+            <li>Saved sessions with notes</li>
           </ul>
         </article>
       </div>
-      <p class="pricing-note">Launch prices in GBP and may change. Subscriptions are handled by the App Store and Google Play, which show the price in your local currency. Cancel any time from your store account. For younger players, Apple's Ask to Buy and Google's family approvals let a parent approve the purchase.</p>
+      <p class="note">Launch prices in GBP and may change. Pro comes with the App Store and Google Play versions, and a parent can approve the purchase for younger players.</p>
     </div>
   </section>
 
-  <section class="section on-navy" id="privacy">
-    <div class="wrap">
-      <p class="label">Privacy and safety</p>
-      <p class="privacy-statement" style="margin-top:24px">Your clips <em>never leave</em> your phone.</p>
-      <div class="facts">
-        <div class="fact"><h3>Clips stay on the phone</h3><p>Everything you film is saved in your own phone storage. We don't upload it, store it or see it.</p></div>
-        <div class="fact"><h3>No ads or tracking</h3><p>There are no third-party ads or tracking tools in the app, and no ads shown to young players.</p></div>
-        <div class="fact"><h3>A parent step for younger players</h3><p>The app asks your age when you first open it. Younger players get a parent or guardian step before anything else.</p></div>
-        <div class="fact"><h3>Film safely, with permission</h3><p>Keep the tripod behind the bowler's stumps, never on the pitch. Ask before filming anyone else, and for juniors ask a parent too.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="faq">
-    <div class="wrap faq-layout">
-      <div class="section-head" style="margin-bottom:0;align-content:start">
-        <p class="label">FAQ</p>
-        <h2>Questions players and parents ask</h2>
-        <p class="lede">Something else? Message us on <a href="https://www.instagram.com/creasecam07/" rel="noopener">Instagram</a>.</p>
+  <section class="faq-sec" id="faq">
+    <div class="wrap faq-wrap">
+      <div class="head">
+        <p class="kicker">Questions</p>
+        <h2>Good to know</h2>
+        <p class="lede">Anything else? Message us on <a href="https://www.instagram.com/creasecam07/" rel="noopener">Instagram</a>.</p>
       </div>
       <div class="faq">
-        <details><summary>When can I download Crease Cam?</summary><p>Crease Cam is coming soon to iPhone and Android. The App Store and Google Play links will appear here at launch. Follow <a href="https://www.instagram.com/creasecam07/" rel="noopener">@creasecam07 on Instagram</a>, or DM us "waitlist" to hear the day it's out.</p></details>
-        <details><summary>Do I need any extra kit?</summary><p>Just a small phone tripod (about £15) that raises your phone to head height. That and the phone you already have.</p></details>
-        <details><summary>Where do my videos go?</summary><p>Nowhere. They stay on your phone. Crease Cam doesn't upload your clips, so they're as private as the rest of your camera roll.</p></details>
-        <details><summary>Is it OK for under-18s?</summary><p>Yes. Crease Cam is for players of all ages. Younger players go through a parent or guardian step when they first open the app, and there are no ads or trackers.</p></details>
-        <details><summary>Does it track the ball or measure speed?</summary><p>No. Crease Cam does the step before analysis: getting the camera in the right place. Good clips from the right angle are useful on their own or alongside other cricket apps.</p></details>
-        <details><summary>What do I get with Pro?</summary><p>Side-by-side compare of two clips, drawing lines and angles on a paused frame, and saved sessions with notes. Pro is £3.99 a month or £39.99 a year at launch.</p></details>
-        <details><summary>Which countries is it available in?</summary><p>Anywhere the App Store and Google Play allow it. Prices are set in GBP and your store shows them in your local currency.</p></details>
+        <details><summary>Will the ball hit my phone?</summary><p>Behind the bowler's stumps is the safest place in a net. Batters rarely hit it back that hard and straight. Never put the tripod on the pitch, and leave the bowler room to run past.</p></details>
+        <details><summary>What kit do I need?</summary><p>Your phone and a small phone tripod (about £15) that lifts it to head height. That's it.</p></details>
+        <details><summary>Where do my videos go?</summary><p>Nowhere. Clips are saved on your phone. Crease Cam doesn't upload them, and there are no ads or trackers.</p></details>
+        <details><summary>Is it OK for under-18s?</summary><p>Yes. It's for players of all ages. Ask before filming anyone else, and for juniors ask a parent too.</p></details>
+        <details><summary>Why not film from the side?</summary><p>Most nets have no safe room beside the batter. Behind the bowler works in every net, indoors or out, and gives you the same angle every time.</p></details>
+        <details><summary>When is it in the App Store?</summary><p>Soon. Until then the app works in your phone's browser: <a href="app/">open it here</a> and add it to your home screen. Follow <a href="https://www.instagram.com/creasecam07/" rel="noopener">@creasecam07</a> to hear the day it lands.</p></details>
       </div>
     </div>
   </section>
 
   <section class="closing">
-    <img src="images/nets-empty-lane.jpg" width="1800" height="1202" alt="">
     <div class="wrap">
-      <p class="label" style="color:#c9d3de">Launching soon</p>
-      <h2 style="margin-top:20px">Be first in the nets when it launches.</h2>
-      <p>Follow us on Instagram for launch news, or DM "waitlist" and we'll tell you the day Crease Cam is out.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="https://www.instagram.com/creasecam07/" rel="noopener">Follow @creasecam07</a>
+      <h2>Next net session, film it properly.</h2>
+      <div class="actions">
+        <a class="btn btn-yellow" href="app/">Try the app free</a>
+        <a class="btn btn-line-light" href="https://www.instagram.com/creasecam07/" rel="noopener">Follow @creasecam07</a>
       </div>
     </div>
   </section>
@@ -260,47 +192,91 @@
 <!--FOOTER-START-->
 <footer class="site-footer">
   <div class="wrap">
-    <div class="footer-top">
-      <div>
-        <a class="logo" href="index.html" aria-label="Crease Cam home">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#16253b"/><path d="M7 13V7h6M27 7h6v6M33 27v6h-6M13 33H7v-6" fill="none" stroke="#eef3ec" stroke-width="2.4"/><g fill="#f2b705"><rect x="13" y="15" width="3" height="13" rx=".8"/><rect x="18.5" y="15" width="3" height="13" rx=".8"/><rect x="24" y="15" width="3" height="13" rx=".8"/><rect x="12.5" y="12" width="15" height="2" rx="1"/></g></svg>
-          <span>Crease Cam</span>
-        </a>
-        <p class="footer-tag">Film your nets from the right spot. Made in the UK for cricketers everywhere.</p>
-      </div>
-      <div class="footer-col">
-        <h3>Crease Cam</h3>
-        <ul>
-          <li><a href="index.html#spots">The camera spot</a></li>
-          <li><a href="index.html#pricing">Pricing</a></li>
-          <li><a href="help.html">Help</a></li>
-          <li><a href="https://www.instagram.com/creasecam07/" rel="noopener">Instagram</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Legal</h3>
-        <ul>
-          <li><a href="privacy.html">Privacy Policy</a> <span class="soon">Draft</span></li>
-          <li><a href="terms.html">Terms of Use</a> <span class="soon">Draft</span></li>
-          <li>App Store <span class="soon">Soon</span></li>
-          <li>Google Play <span class="soon">Soon</span></li>
-        </ul>
-      </div>
+    <div class="foot-top">
+      <a class="logo logo-light" href="index.html" aria-label="Crease Cam home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#16253b"/><path d="M7 13V7h6M27 7h6v6M33 27v6h-6M13 33H7v-6" fill="none" stroke="#eef3ec" stroke-width="2.4"/><g fill="#f2b705"><rect x="13" y="15" width="3" height="13" rx=".8"/><rect x="18.5" y="15" width="3" height="13" rx=".8"/><rect x="24" y="15" width="3" height="13" rx=".8"/><rect x="12.5" y="12" width="15" height="2" rx="1"/></g></svg>
+        <span>Crease Cam</span>
+      </a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="app/">The app</a>
+        <a href="index.html#setup">Set up</a>
+        <a href="help.html">Help</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://www.instagram.com/creasecam07/" rel="noopener">Instagram</a>
+      </nav>
     </div>
-    <div class="footer-bottom">
-      <p>© 2026 Crease Cam. Details may change before launch.</p>
+    <div class="foot-bottom">
+      <p>© 2026 Crease Cam. Made in the UK. Privacy and terms are drafts and may change before launch.</p>
       <details class="credits">
         <summary>Photo credits</summary>
-        <p style="margin-top:12px">Guide cards by Crease Cam. Photos used under the <a href="https://unsplash.com/license">Unsplash</a> and <a href="https://www.pexels.com/license/">Pexels</a> licences.</p>
-        <ul>
-          <li><a href="https://unsplash.com/photos/a-man-hitting-a-ball-with-a-bat-x7RAeWFHwu0">Batter in net</a> by Lucky Weerakoon (Unsplash)</li>
-          <li><a href="https://www.pexels.com/photo/a-man-in-white-shirt-playing-cricket-9559761/">Batter sweeping</a> by Steward Masweneng (Pexels)</li>
-          <li><a href="https://www.pexels.com/photo/outdoor-cricket-net-practice-area-with-bright-stumps-36676877/">Empty net lane</a> by aksinfo7 universe (Pexels)</li>
-        </ul>
+        <p>Photos used under the <a href="https://unsplash.com/license">Unsplash</a> and <a href="https://www.pexels.com/license/">Pexels</a> licences: <a href="https://unsplash.com/photos/a-man-hitting-a-ball-with-a-bat-x7RAeWFHwu0">Batter in net</a> by Lucky Weerakoon (Unsplash); <a href="https://www.pexels.com/photo/outdoor-cricket-net-practice-area-with-bright-stumps-36676877/">Empty net lane</a> by aksinfo7 universe (Pexels).</p>
       </details>
     </div>
   </div>
 </footer>
 <!--FOOTER-END-->
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="mesh" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 0L18 18M18 0L0 18" stroke="#eef3ec" stroke-opacity=".09" stroke-width="1"/></pattern>
+    <symbol id="netScene">
+      <!-- net tunnel -->
+      <rect x="30" y="80" width="960" height="300" fill="url(#mesh)"/>
+      <path d="M30 80H990M30 80V380M350 80V380M670 80V380M990 80V380" stroke="#3a4d68" stroke-width="4" fill="none"/>
+      <!-- turf -->
+      <rect x="10" y="380" width="990" height="26" rx="3" fill="#2d6e45"/>
+      <rect x="90" y="380" width="740" height="8" fill="#c9b98a" opacity=".55"/>
+      <!-- labels -->
+      <text x="130" y="122" font-family="Bricolage Grotesque, Arial, sans-serif" font-size="20" font-weight="800" fill="#a9b6c6" letter-spacing="2" text-anchor="middle">BATTER</text>
+      <text x="770" y="122" font-family="Bricolage Grotesque, Arial, sans-serif" font-size="20" font-weight="800" fill="#a9b6c6" letter-spacing="2" text-anchor="middle">BOWLER</text>
+      <!-- camera view cone -->
+      <path d="M868 230L170 168L170 372Z" fill="#f2b705" fill-opacity=".13"/>
+      <path d="M868 230L170 168M868 230L170 372" stroke="#f2b705" stroke-opacity=".7" stroke-width="2.5" stroke-dasharray="9 8" fill="none"/>
+      <text x="520" y="236" font-family="Public Sans, Arial, sans-serif" font-size="21" font-weight="600" fill="#f2b705" text-anchor="middle">camera points down the pitch</text>
+      <!-- batter's stumps -->
+      <rect x="104" y="310" width="8" height="70" rx="2" fill="#dfe4da"/>
+      <rect x="99" y="306" width="18" height="4" rx="2" fill="#dfe4da"/>
+      <!-- batter -->
+      <g stroke="#eef3ec" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M150 376L160 322L172 376"/>
+        <path d="M160 322L158 262"/>
+        <path d="M158 274L172 298L180 306"/>
+      </g>
+      <path d="M180 306L200 368" stroke="#c9b98a" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="160" cy="240" r="16" fill="#eef3ec"/>
+      <path d="M166 236h18" stroke="#eef3ec" stroke-width="5" stroke-linecap="round"/>
+      <!-- bowler's stumps -->
+      <rect x="776" y="310" width="8" height="70" rx="2" fill="#dfe4da"/>
+      <rect x="771" y="306" width="18" height="4" rx="2" fill="#dfe4da"/>
+      <!-- bowler after release -->
+      <g stroke="#a9b6c6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M676 376L700 326L730 376"/>
+        <path d="M700 326L692 270"/>
+        <path d="M694 282L660 312M694 282L726 252"/>
+      </g>
+      <circle cx="690" cy="248" r="15" fill="#a9b6c6"/>
+      <!-- run-up arrow -->
+      <path d="M985 430H820" stroke="#a9b6c6" stroke-width="2.5" stroke-dasharray="6 7"/>
+      <path d="M830 423L818 430L830 437" stroke="#a9b6c6" stroke-width="2.5" fill="none"/>
+      <text x="990" y="455" font-family="Public Sans, Arial, sans-serif" font-size="17" fill="#a9b6c6" text-anchor="end">bowler runs in past the tripod</text>
+      <!-- tripod -->
+      <g stroke="#f2b705" stroke-width="5" stroke-linecap="round" fill="none">
+        <path d="M880 250L850 379M880 250L910 379M880 250L882 379"/>
+      </g>
+      <rect x="874" y="238" width="12" height="16" rx="2" fill="#f2b705"/>
+      <!-- phone -->
+      <rect x="866" y="208" width="16" height="44" rx="4" fill="#f2b705"/>
+      <circle cx="869" cy="222" r="2.6" fill="#0f1b2d"/>
+      <circle cx="876" cy="230" r="44" fill="none" stroke="#f2b705" stroke-width="2.5" stroke-dasharray="5 6"/>
+      <text x="880" y="160" font-family="Bricolage Grotesque, Arial, sans-serif" font-size="30" font-weight="800" fill="#f2b705" letter-spacing="1" text-anchor="middle">YOUR PHONE</text>
+      <text x="880" y="180" font-family="Public Sans, Arial, sans-serif" font-size="18" fill="#eef3ec" text-anchor="middle">on a tripod, head height</text>
+      <!-- distance -->
+      <path d="M780 387V399M880 387V399M780 393H880" stroke="#f2b705" stroke-width="2.5" fill="none"/>
+      <rect x="796" y="381" width="68" height="24" rx="12" fill="#0f1b2d"/>
+      <text x="830" y="398" font-family="Bricolage Grotesque, Arial, sans-serif" font-size="17" font-weight="800" fill="#f2b705" text-anchor="middle">1–2 m</text>
+    </symbol>
+  </defs>
+</svg>
 </body>
 </html>
