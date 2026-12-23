@@ -1,0 +1,7 @@
+{"id": "three-nets-filming-mistakes", "composition": "House", "seed": 433, "speed": 1.05, "voice": "bf_isabella", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "3 nets filming *mistakes*", "label": "🙈", "vo": "Three mistakes when you film your nets."},
+{"type": "steps", "dur": 4.6, "text": "Are you making *these*?", "items": ["Head cut off", "Wrong zoom", "Phone in your hand"], "vo": "Cutting your head off, the wrong zoom, and holding the phone yourself."},
+{"type": "setup", "dur": 3.8, "text": "The fix: *one* tripod", "items": ["Bowling 1×", "Batting 3×"], "vo": "The fix? One tripod, just behind the stumps at the bowler's end."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Batting? Zoom to *3×*", "vo": "Batting? Zoom to three times and you fill the screen."},
+{"type": "privacy", "dur": 2.8, "text": "Stays on *your phone*", "vo": "And your clips stay on your phone."},
+{"type": "end", "dur": 3.2, "text": "Free to start", "sub": "Which one is you?", "vo": "Which mistake is you? Tell us in the comments."}]}

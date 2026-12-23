@@ -1,0 +1,8 @@
+{"id": "nets-bowler-dropping-it-short", "composition": "House", "seed": 812, "speed": 1.05, "voice": "bf_emma", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "bowler", "text": "Dropping it *short*?", "label": "😬", "vo": "Keep dropping it short in the nets?"},
+{"type": "think", "dur": 2.6, "actor": "bowler", "label": "Why's it always short?", "text": "Pulled. *Again.*", "vo": "Every short one gets pulled away."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Film it from *behind the stumps*", "vo": "Tripod behind the stumps, phone at one times."},
+{"type": "slowmo", "dur": 3.2, "actor": "bowler", "label": "Front arm drops early", "text": "Slow it *down*", "vo": "Slow it down. The front arm drops too early."},
+{"type": "steps", "dur": 3.8, "text": "The *fix*", "items": ["Arm up high", "Pull it down late", "Eyes on a length"], "vo": "Front arm up high, pull it down late, eyes on a good length."},
+{"type": "nets", "dur": 2.6, "actor": "bowler", "outcome": "beaten", "text": "Next net: *beaten*", "vo": "Next net, the batter's beaten."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Comment: pace or spin?", "vo": "Pace or spin? Tell us in the comments."}]}
