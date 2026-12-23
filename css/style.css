@@ -338,3 +338,12 @@ h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; line-height: 1
   .hello.is-in .h-full { display: none; }
   .hello.is-in .h-ini { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: var(--yellow); font: 800 1rem/1 var(--f-display); }
 }
+.su-opt { font-weight: 400; color: var(--muted); }
+.su-age { grid-template-columns: 1fr 2fr; }
+.su-parent { background: #fff6d6; border: 1px solid #f0d675; border-radius: 12px; padding: 10px 12px; font-size: .9rem; }
+.su-parent[hidden] { display: none; }
+.su-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.su-check { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: .9rem; color: var(--muted); margin-top: 4px; }
+.su-check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--navy); }
+.su-go:disabled { opacity: .6; }
+.signup { overflow-y: auto; }
