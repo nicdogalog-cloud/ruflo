@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261223141230">
-<meta name="cc-build" content="20261223141230">
+<link rel="stylesheet" href="css/style.css?v=20261223142118">
+<meta name="cc-build" content="20261223142118">
 <script id="cc-updater">
 (function(){var B=document.querySelector('meta[name=cc-build]').content,K='cc-reloaded';
 var u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash);}
@@ -33,7 +33,7 @@ check();setInterval(function(){if(!document.hidden)check();},60000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});})();
 </script>
 </head>
-<body>
+<body data-page="home">
 <!--HEADER-START-->
 <header class="site-header">
   <div class="wrap">
@@ -47,6 +47,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
       <a href="index.html#pricing">Pricing</a>
       <a href="help.html">Help</a>
     </nav>
+    <button type="button" class="hello" id="hello" hidden>Sign up</button>
     <a class="btn btn-yellow btn-sm" href="app/">Open the app</a>
   </div>
 </header>
@@ -56,7 +57,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="kicker">The video app for cricket nets</p>
+        <p class="kicker" id="heroKicker">The video app for cricket nets</p>
         <h1>See your game <span class="hl">the way a coach does.</span></h1>
         <p class="hero-sub">Crease Cam films your batting and bowling at the nets, then lets you watch every ball back in slow motion, frame by frame. Spot the thing you can't feel, fix it, and see it get better week to week.</p>
         <div class="actions">
@@ -268,5 +269,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 </footer>
 <!--FOOTER-END-->
 
+<script src="js/welcome.js?v=20261223142118" defer></script>
 </body>
 </html>

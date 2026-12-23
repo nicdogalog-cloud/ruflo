@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261223141230">
-<meta name="cc-build" content="20261223141230">
+<link rel="stylesheet" href="css/style.css?v=20261223142118">
+<meta name="cc-build" content="20261223142118">
 <script id="cc-updater">
 (function(){var B=document.querySelector('meta[name=cc-build]').content,K='cc-reloaded';
 var u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash);}
@@ -45,6 +45,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
       <a href="index.html#pricing">Pricing</a>
       <a href="help.html">Help</a>
     </nav>
+    <button type="button" class="hello" id="hello" hidden>Sign up</button>
     <a class="btn btn-yellow btn-sm" href="app/">Open the app</a>
   </div>
 </header>
@@ -91,6 +92,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 <h3>When you contact us</h3>
 <p>If you email us, we get your email address and whatever you write, so we can reply.</p>
 <h3>This website</h3>
+<p>If you sign up on the website, the first name and playing role you type are saved only in your own browser on that device (in its local storage), so the site can greet you next time. They are never sent to us or anyone else. Choosing "Sign out", or clearing your browser data, removes them.</p>
 <p>The website uses no cookies, ads or analytics. Like any website, our hosting provider ([hosting provider, e.g. Cloudflare]) briefly processes your IP address and basic browser details to deliver pages and protect the site from attacks.</p>
 <h3>What we do not collect</h3>
 <p>We do not collect your location, contacts, advertising ID or anything to build a profile of you. There are no third-party ad or tracking tools in the app. If we ever add privacy-friendly, cookie-free statistics or crash reports, we will update this policy first.</p>
@@ -170,5 +172,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
   </div>
 </footer>
 <!--FOOTER-END-->
+<script src="js/welcome.js?v=20261223142118" defer></script>
 </body>
 </html>

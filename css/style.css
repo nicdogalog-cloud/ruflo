@@ -297,3 +297,44 @@ h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; line-height: 1
 
 .soon-tag { display: inline-block; vertical-align: middle; margin-left: 8px; background: var(--yellow); color: var(--navy); border-radius: 999px; padding: 4px 10px; font: 800 .7rem/1 var(--f-body); letter-spacing: .05em; text-transform: uppercase; }
 .faq-sec.band .faq details, .faq-sec.band .faq details:first-child { border-color: var(--line); }
+
+/* ---- Sign-up (remembered on this device only) ---- */
+.hello { margin-left: 8px; background: none; border: 0; font: 700 .92rem/1 var(--f-body); color: var(--ink); cursor: pointer; padding: 10px 6px; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 2px; text-underline-offset: 4px; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-nav + .hello { margin-left: 0; }
+@media (max-width: 760px) { .hello { margin-left: auto; } .site-header .hello + .btn { margin-left: 0; } }
+.signup { border: 0; padding: 0; border-radius: 22px; width: min(440px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); background: var(--card); color: var(--ink); box-shadow: 0 40px 90px -30px rgba(15,27,45,.6); }
+.signup::backdrop { background: rgba(15,27,45,.55); backdrop-filter: blur(3px); }
+.signup[open]:not(:modal) { position: fixed; inset: 0; margin: auto; z-index: 50; }
+.su-form { position: relative; display: grid; gap: 12px; padding: 30px 26px 24px; }
+.su-form h2 { font-size: clamp(1.7rem, 6vw, 2.1rem); }
+.su-text { color: var(--muted); }
+.su-x { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--paper); font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--ink); }
+.su-label { font-weight: 700; font-size: .92rem; margin-top: 4px; }
+.su-input { font: 400 1.05rem/1.2 var(--f-body); padding: 14px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; }
+.su-input:focus { outline: none; border-color: var(--navy); }
+.su-err { color: #b3261e; font-size: .9rem; }
+.su-roles { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.su-roles legend { margin-bottom: 8px; padding: 0; }
+.su-roles label { position: relative; }
+.su-roles input { position: absolute; opacity: 0; inset: 0; pointer-events: none; }
+.su-roles span { display: block; text-align: center; padding: 12px 4px; border-radius: 12px; border: 2px solid var(--line); font-weight: 700; font-size: .92rem; cursor: pointer; }
+.su-roles input:checked + span { border-color: var(--navy); background: var(--navy); color: var(--off); }
+.su-roles input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.su-go { margin-top: 8px; width: 100%; }
+.su-skip { background: none; border: 0; font: 600 .95rem/1 var(--f-body); color: var(--muted); padding: 10px; cursor: pointer; }
+.su-out { color: #b3261e; }
+.su-private { font-size: .84rem; color: var(--muted); background: var(--paper); border-radius: 12px; padding: 10px 12px; }
+.su-form[hidden], .su-err[hidden], .hello[hidden] { display: none; }
+.logo span { white-space: nowrap; }
+@media (max-width: 760px) {
+  .site-header .wrap { gap: 10px; }
+  .site-header .btn-sm { padding: 0 14px; font-size: .86rem; }
+  .hello { font-size: .86rem; padding: 10px 2px; }
+}
+@media (max-width: 370px) { .logo span { display: none; } }
+.h-ini { display: none; }
+@media (max-width: 760px) {
+  .hello.is-in { text-decoration: none; padding: 0; }
+  .hello.is-in .h-full { display: none; }
+  .hello.is-in .h-ini { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: var(--yellow); font: 800 1rem/1 var(--f-display); }
+}
