@@ -1,11 +1,12 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
+import { HookScene, SetupScene, BehindScene, ProgressBar } from "./HouseNew";
 import { NAVY, YELLOW, OFF, GREEN, RED, TURF, FONT, useSp, Caption, Sub, Logo, Wordmark, Phone, Bowler, Stumps, SceneWrap } from "./AppExplainer";
 
 // House style (from the app explainer), driven by a JSON spec: videos/*.json with "composition": "House".
 // Explainers and "in the nets" stories. Every scene is drawn; no photos.
 export type HScene = {
-  type: "logo" | "nets" | "think" | "drill" | "guide" | "slowmo" | "tracks" | "spots" | "privacy" | "pricing" | "end" | "steps";
+  type: "logo" | "nets" | "think" | "drill" | "guide" | "slowmo" | "tracks" | "spots" | "privacy" | "pricing" | "end" | "steps" | "hook" | "setup" | "behind";
   dur: number; vo?: string;
   text?: string; sub?: string; actor?: "batter" | "bowler" | "keeper"; outcome?: "edge" | "middle" | "beaten";
   pick?: number; label?: string; items?: string[]; fault?: string; good?: boolean; spots?: number[]; drill?: string;
@@ -412,6 +413,7 @@ const StepsScene: React.FC<{ s: HScene }> = ({ s }) => {
 const RENDER: Record<HScene["type"], React.FC<{ s: HScene }>> = {
   logo: LogoScene, nets: NetsScene, think: ThinkScene, drill: DrillScene, guide: GuideScene, slowmo: SlowmoScene,
   tracks: TracksScene, spots: SpotsScene, privacy: PrivacyScene, pricing: PricingScene, end: EndScene, steps: StepsScene,
+  hook: HookScene, setup: SetupScene, behind: BehindScene,
 };
 
 export const House: React.FC<HouseSpec> = ({ scenes, audio }) => {
@@ -423,6 +425,7 @@ export const House: React.FC<HouseSpec> = ({ scenes, audio }) => {
         const C = RENDER[s.type];
         return <Sequence key={i} from={from} durationInFrames={d}><SceneWrap d={d}><C s={s} /></SceneWrap></Sequence>;
       })}
+      <ProgressBar total={at} />
       {audio && <Audio src={staticFile(audio)} />}
     </AbsoluteFill>
   );

@@ -1,0 +1,55 @@
+{
+"id": "one-tripod-behind-the-bowler",
+"composition": "House",
+"seed": 731,
+"speed": 1.05,
+"voice": "bm_george",
+"scenes": [
+{
+"type": "hook",
+"dur": 2.4,
+"text": "Where does your *phone* go at the nets?",
+"label": "🤔",
+"vo": "Where should your phone go at the nets?",
+"actor": "batter"
+},
+{
+"type": "setup",
+"dur": 4.0,
+"text": "*One* tripod. That's it.",
+"vo": "One tripod, just behind the stumps at the bowler's end."
+},
+{
+"type": "behind",
+"dur": 3.4,
+"actor": "bowler",
+"text": "Bowling? Stay at *1×*",
+"vo": "Bowling? Stay at one times to see your whole action."
+},
+{
+"type": "behind",
+"dur": 3.4,
+"actor": "batter",
+"text": "Batting? Zoom to *3×*",
+"vo": "Batting? Zoom to three times to fill the screen."
+},
+{
+"type": "steps",
+"dur": 4.0,
+"text": "Then it's *easy*",
+"items": [
+"Hit record",
+"Have your net",
+"Watch it slowed"
+],
+"vo": "Hit record, have your net, then watch it back in slow-mo."
+},
+{
+"type": "end",
+"dur": 3.0,
+"text": "Free to start",
+"sub": "Comment: bat or bowl?",
+"vo": "Batter or bowler? Tell us in the comments."
+}
+]
+}
