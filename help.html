@@ -17,7 +17,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261223c">
+<link rel="stylesheet" href="css/style.css?v=20261223141230">
+<meta name="cc-build" content="20261223141230">
+<script id="cc-updater">
+(function(){var B=document.querySelector('meta[name=cc-build]').content,K='cc-reloaded';
+var u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+u.search+u.hash);}
+function busy(){var a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);}
+function check(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+if(!j||!j.build||j.build===B)return;if(sessionStorage.getItem(K)===j.build)return;
+if(busy())return;sessionStorage.setItem(K,j.build);
+var n=new URL(location.href);n.searchParams.set('v',j.build);location.replace(n.href);}).catch(function(){});}
+check();setInterval(function(){if(!document.hidden)check();},60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});})();
+</script>
 </head>
 <body>
 <!--HEADER-START-->
