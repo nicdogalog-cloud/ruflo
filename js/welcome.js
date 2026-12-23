@@ -1,10 +1,11 @@
 /* Crease Cam website: first-visit sign-up, remembered on this device only.
    Nothing here is sent anywhere. It lives in this browser's localStorage. */
 (function () {
-  // Online sign-up: set this to the Formspree form address (https://formspree.io/f/XXXX)
-  // to collect email and phone. Left empty, sign-up stays on this device only.
+  // Online sign-up: set this to the Zapier catch-hook address of the
+  // "Crease Cam website sign-ups" workflow to collect email and phone.
+  // Left empty, sign-up stays on this device only.
   var ENDPOINT = '';
-  var ONLINE = /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(ENDPOINT);
+  var ONLINE = /^https:\/\/hooks\.zapier\.com\/hooks\/catch\/\d+\/[A-Za-z0-9]+\/$/.test(ENDPOINT);
   var KEY = 'cc-profile', SKIP = 'cc-signup-skipped';
   var ROLES = { bat: 'Batter', bowl: 'Bowler', all: 'All-rounder' };
   function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
@@ -128,10 +129,11 @@
     if (form.querySelector('input[name=_gotcha]').value) { close(); return; }
 
     var btn = form.querySelector('.su-go'); btn.disabled = true; btn.textContent = 'Signing up…'; err.hidden = true;
+    // Form-encoded body keeps this a simple request (no CORS preflight).
     fetch(ENDPOINT, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ first_name: n, role: ROLES[role], under_18: junior() ? 'yes' : 'no',
-        email: email, phone: phone, contact_is_parent: junior() ? 'yes' : 'no', consent: 'yes', page: location.pathname })
+      method: 'POST',
+      body: new URLSearchParams({ first_name: n, role: ROLES[role], under_18: junior() ? 'yes' : 'no',
+        email: email, phone: phone, contact_is_parent: junior() ? 'yes' : 'no', consent: 'yes', page: location.pathname, _gotcha: '' })
     }).then(function (r) {
       if (!r.ok) throw new Error('bad');
       prof.online = true; save(prof); close(); render();
