@@ -1,9 +1,8 @@
-{"id": "nets-bowler-overstepping", "composition": "House", "seed": 341, "speed": 1.08, "scenes": [
-{"type": "think", "dur": 2.5, "actor": "bowler", "label": "No ball?!", "text": "*No ball* again", "vo": "No ball. Again."},
-{"type": "nets", "dur": 2.6, "actor": "bowler", "outcome": "middle", "text": "Free hits *all day*", "vo": "Your best balls keep getting called."},
-{"type": "guide", "dur": 2.8, "actor": "bowler", "text": "Film it *side on*", "vo": "Set your phone on the side-on bowling spot."},
-{"type": "slowmo", "dur": 3.4, "actor": "bowler", "fault": "noball", "label": "Over the line ✗", "text": "Over the *line*", "vo": "Slow-mo shows your front foot landing over the line."},
-{"type": "steps", "dur": 3.2, "text": "Fix your *mark*", "items": ["Pace your run", "Same start", "Land behind"], "vo": "Pace out your run. Same start every time. Land behind the line."},
-{"type": "slowmo", "dur": 3.0, "actor": "bowler", "fault": "noball", "good": true, "label": "Behind it ✓", "text": "Legal *every time*", "vo": "Now your foot lands behind it."},
-{"type": "nets", "dur": 2.6, "actor": "bowler", "outcome": "beaten", "text": "Beats the *bat*", "vo": "Next net, it counts."},
-{"type": "end", "dur": 2.6, "vo": "Follow Crease Cam for the launch."}]}
+{"id": "nets-bowler-overstepping", "composition": "House", "seed": 377, "speed": 1.05, "voice": "bf_alice", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "bowler", "text": "No-ball. *Again?*", "label": "😤", "vo": "No-ball again in the nets?"},
+{"type": "think", "dur": 2.6, "actor": "bowler", "label": "But it felt fine!", "text": "Over the *line*", "vo": "It felt fine, but the batter shouts no-ball."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Film it from *behind the stumps*", "vo": "Tripod behind the stumps, one times zoom."},
+{"type": "slowmo", "dur": 3.2, "actor": "bowler", "fault": "noball", "label": "Front foot over", "text": "Slow it *down*", "vo": "Slow it down. Your front foot lands over."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Measure your run", "Mark your start", "Same every ball"], "vo": "Measure your run-up, mark your start, same every ball."},
+{"type": "slowmo", "dur": 2.8, "actor": "bowler", "fault": "noball", "good": true, "label": "Legal ✓", "text": "Next net: *legal*", "vo": "Next net, every ball is legal."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Steps in your run-up?", "vo": "How many steps is your run-up? Tell us below."}]}

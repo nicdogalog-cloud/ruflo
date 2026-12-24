@@ -1,0 +1,8 @@
+{"id": "slow-mo-draw-your-lines", "composition": "House", "seed": 619, "speed": 1.05, "voice": "bm_george", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "Seen your action in *slow-mo*?", "label": "👀", "vo": "Ever seen your action in slow-mo?"},
+{"type": "behind", "dur": 3.4, "actor": "bowler", "text": "Tripod *behind the stumps*", "vo": "Put one tripod behind the stumps and hit record."},
+{"type": "slowmo", "dur": 3.4, "actor": "bowler", "fault": "follow", "label": "Draw your lines", "text": "Slow it to *¼ speed*", "vo": "Slow it to quarter speed and draw your lines."},
+{"type": "slowmo", "dur": 3.4, "actor": "batter", "fault": "foot", "good": true, "label": "Front foot ✓", "text": "Batting? *3×* zoom", "vo": "Batting works too, at three times zoom."},
+{"type": "privacy", "dur": 2.8, "text": "Only *you* see it", "vo": "Your clips stay on your phone."},
+{"type": "pricing", "dur": 2.6, "text": "Free to *start*", "vo": "And it's free to start."},
+{"type": "end", "dur": 3.0, "text": "Free to start", "sub": "What would you check?", "vo": "What would you check first? Tell us in the comments."}]}
