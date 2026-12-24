@@ -1,0 +1,8 @@
+{"id": "nets-batter-closing-the-face", "composition": "House", "seed": 958, "speed": 1.05, "voice": "bm_fable", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "batter", "text": "Drives going *in the air*?", "label": "😩", "vo": "Drives going up in the air?"},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "edge", "text": "Caught. *Again.*", "vo": "Every drive gets caught in the nets."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Zoom *3×* from behind", "vo": "Tripod behind the stumps, zoom to three times."},
+{"type": "slowmo", "dur": 3.2, "actor": "batter", "fault": "bat", "label": "Bat comes across", "text": "Slow it *down*", "vo": "Slow it down. The bat comes across the line."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Head over it", "Straight bat", "Finish high"], "vo": "Head over the ball, straight bat, finish high."},
+{"type": "nets", "dur": 2.6, "actor": "batter", "outcome": "middle", "good": true, "text": "Next net: *middled*", "vo": "Next net, driven along the ground."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Comment: best shot?", "vo": "What's your best shot? Tell us in the comments."}]}

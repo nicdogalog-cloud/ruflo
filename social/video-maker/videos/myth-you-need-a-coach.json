@@ -1,0 +1,8 @@
+{"id": "myth-you-need-a-coach", "composition": "House", "seed": 264, "speed": 1.05, "voice": "bf_emma", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "Need a coach to see your *faults*?", "label": "🤔", "vo": "Think you need a coach to spot your faults?"},
+{"type": "setup", "dur": 3.6, "text": "Just *one* tripod", "items": ["Bowling 1×", "Batting 3×"], "vo": "One tripod behind the stumps at the bowler's end."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Hit *record*", "vo": "Hit record and bowl your overs."},
+{"type": "slowmo", "dur": 3.2, "actor": "bowler", "fault": "follow", "label": "Spotted it!", "text": "Slow it *down*", "vo": "Then slow it down and spot it yourself."},
+{"type": "privacy", "dur": 2.8, "text": "Only *you* see it", "vo": "Only you see your clips."},
+{"type": "pricing", "dur": 2.6, "text": "Free to *start*", "vo": "And it's free to start."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Coach or no coach?", "vo": "Do you have a coach? Tell us in the comments."}]}
