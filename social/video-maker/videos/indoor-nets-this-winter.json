@@ -1,0 +1,8 @@
+{"id": "indoor-nets-this-winter", "composition": "House", "seed": 1226, "speed": 1.05, "voice": "bm_fable", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "Indoor nets this *winter*?", "label": "❄️", "vo": "Indoor nets this winter?"},
+{"type": "setup", "dur": 3.6, "text": "No room at the side? *No problem*", "items": ["Bowling 1×", "Batting 3×"], "pick": 2, "vo": "No room at the side? The tripod goes behind the stumps."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Bowling? *1×*", "vo": "Bowling? One times sees the whole run-up."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Batting? *3×*", "vo": "Batting? Zoom to three times."},
+{"type": "slowmo", "dur": 3.0, "actor": "batter", "fault": "foot", "good": true, "label": "Front foot ✓", "text": "Watch it *back*", "vo": "Then watch it back in slow-mo."},
+{"type": "pricing", "dur": 2.4, "text": "Free to *start*", "vo": "And it's free to start."},
+{"type": "end", "dur": 3.0, "text": "Free to start", "sub": "Indoor or outdoor?", "vo": "Indoor or outdoor? Tell us below."}]}
