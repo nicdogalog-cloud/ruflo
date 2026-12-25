@@ -1,0 +1,8 @@
+{"id": "nets-batter-late-on-quick-ones", "composition": "House", "seed": 812, "speed": 1.05, "voice": "bf_lily", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "batter", "text": "Late on the *quick* ones?", "label": "😬", "vo": "Always late on the quick ones?"},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "edge", "text": "Bat comes down *late*", "vo": "The ball's past you before the bat comes down."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Film it at *3×*", "vo": "Tripod behind the stumps, zoom to three times."},
+{"type": "slowmo", "dur": 3.2, "actor": "batter", "fault": "backlift", "label": "Bat still down", "text": "Slow it *down*", "vo": "Slow it down. Your bat's still down as they let go."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Bat up early", "Still at release", "Then swing"], "vo": "Get the bat up early, be still at release, then swing."},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "middle", "good": true, "text": "Next net: *on time*", "vo": "Next net, right on time."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Fastest you've faced?", "vo": "Quickest you've faced? Tell us below."}]}

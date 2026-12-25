@@ -1,0 +1,64 @@
+{
+ "id": "got-a-tripod-for-christmas",
+ "composition": "House",
+ "seed": 1225,
+ "speed": 1.05,
+ "voice": "bf_emma",
+ "scenes": [
+  {
+   "type": "hook",
+   "dur": 2.4,
+   "text": "New *tripod* for Christmas?",
+   "label": "🎄",
+   "vo": "Got a new tripod for Christmas?"
+  },
+  {
+   "type": "setup",
+   "dur": 3.6,
+   "text": "It goes *behind the stumps*",
+   "items": [
+    "Bowling 1×",
+    "Batting 3×"
+   ],
+   "pick": 1,
+   "vo": "Put it one to two metres behind the stumps at the bowler's end."
+  },
+  {
+   "type": "behind",
+   "dur": 3.0,
+   "actor": "bowler",
+   "text": "Line up the *stumps*",
+   "vo": "Line the stumps up with the see-through guide."
+  },
+  {
+   "type": "behind",
+   "dur": 3.2,
+   "actor": "batter",
+   "text": "Batting? *3×* zoom",
+   "vo": "Batting? Zoom to three times."
+  },
+  {
+   "type": "slowmo",
+   "dur": 3.2,
+   "actor": "batter",
+   "fault": "foot",
+   "good": true,
+   "label": "Front foot ✓",
+   "text": "Watch it *back*",
+   "vo": "Then watch it back in slow-mo."
+  },
+  {
+   "type": "privacy",
+   "dur": 2.4,
+   "text": "Stays on *your phone*",
+   "vo": "Your clips stay on your phone."
+  },
+  {
+   "type": "end",
+   "dur": 3.0,
+   "text": "Free to start",
+   "sub": "Bat or bowl first?",
+   "vo": "First net of the new year: bat or bowl? Tell us below."
+  }
+ ]
+}
