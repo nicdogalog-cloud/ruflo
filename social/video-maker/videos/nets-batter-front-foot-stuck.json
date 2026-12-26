@@ -1,0 +1,8 @@
+{"id": "nets-batter-front-foot-stuck", "composition": "House", "seed": 2613, "speed": 1.05, "voice": "bm_george", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "batter", "text": "Nicking *full* balls?", "label": "😩", "vo": "Nicking the full ones?"},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "edge", "text": "Edged. *Again.*", "vo": "Every full ball takes the edge."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Zoom to *3×*", "vo": "Tripod behind the stumps, zoom to three times."},
+{"type": "slowmo", "dur": 3.2, "actor": "batter", "fault": "foot", "label": "Foot stuck back", "text": "Slow it *down*", "vo": "Slow it down. Your front foot never gets there."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Head leads", "Big front stride", "Bat meets ball"], "vo": "Let your head lead, take a big stride, then meet the ball."},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "middle", "good": true, "text": "Next net: *middled*", "vo": "Next net, middled."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Best shot?", "vo": "What's your favourite shot? Tell us below."}]}

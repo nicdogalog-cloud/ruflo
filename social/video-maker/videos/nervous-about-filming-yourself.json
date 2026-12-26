@@ -1,0 +1,8 @@
+{"id": "nervous-about-filming-yourself", "composition": "House", "seed": 2612, "speed": 1.05, "voice": "bf_emma", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "Shy about filming *yourself*?", "label": "🙈", "vo": "Shy about filming yourself?"},
+{"type": "privacy", "dur": 3.2, "text": "Only *you* see it", "vo": "Your clips stay on your phone. Only you see them."},
+{"type": "setup", "dur": 3.6, "text": "One tripod *behind the stumps*", "items": ["Bowling 1×", "Batting 3×"], "pick": 1, "vo": "One tripod, one to two metres behind the stumps."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Hit *record*", "vo": "Hit record and bowl like normal."},
+{"type": "slowmo", "dur": 3.0, "actor": "bowler", "fault": "follow", "good": true, "label": "Looking good ✓", "text": "Watch it *back*", "vo": "Then watch it back in slow-mo."},
+{"type": "pricing", "dur": 2.4, "text": "Free to *start*", "vo": "And it's free to start."},
+{"type": "end", "dur": 3.0, "text": "Free to start", "sub": "Ever filmed yourself?", "vo": "Have you ever filmed your nets? Tell us below."}]}
