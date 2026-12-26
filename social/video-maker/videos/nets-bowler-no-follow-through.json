@@ -1,0 +1,8 @@
+{"id": "nets-bowler-no-follow-through", "composition": "House", "seed": 2614, "speed": 1.05, "voice": "bf_alice", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "bowler", "text": "Stopping dead at the *crease*?", "label": "🛑", "vo": "Stopping dead at the crease?"},
+{"type": "nets", "dur": 2.8, "actor": "bowler", "outcome": "middle", "text": "Slow. *Smashed.*", "vo": "All the pace dies, and it gets smashed."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Film it at *1×*", "vo": "Tripod behind the stumps, one times zoom."},
+{"type": "slowmo", "dur": 3.2, "actor": "bowler", "fault": "follow", "label": "Stops at release", "text": "Slow it *down*", "vo": "Slow it down. You stop the moment you let go."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Run through", "Arm across body", "Five more steps"], "vo": "Run through the ball, bring your arm across, take five more steps."},
+{"type": "slowmo", "dur": 2.8, "actor": "bowler", "fault": "follow", "good": true, "label": "Carries on ✓", "text": "Next net: *quicker*", "vo": "Next net, it comes out quicker."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Pace or spin?", "vo": "Pace or spin? Tell us below."}]}

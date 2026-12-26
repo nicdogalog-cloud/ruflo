@@ -1,0 +1,8 @@
+{"id": "myth-you-need-a-fancy-camera", "composition": "House", "seed": 2615, "speed": 1.05, "voice": "bf_emma", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "Need a fancy *camera*?", "label": "📷", "vo": "Think you need a fancy camera?"},
+{"type": "think", "dur": 2.6, "actor": "batter", "label": "Too expensive...", "text": "*Myth.*", "vo": "Myth. Your phone is all you need."},
+{"type": "setup", "dur": 3.6, "text": "Phone + tripod, *behind the stumps*", "items": ["Bowling 1×", "Batting 3×"], "pick": 2, "vo": "Put it on a tripod, one to two metres behind the stumps."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Batting? *3×*", "vo": "Batting? Zoom to three times."},
+{"type": "slowmo", "dur": 3.0, "actor": "batter", "fault": "foot", "good": true, "label": "Front foot ✓", "text": "Slow-mo *built in*", "vo": "Then watch it back in slow-mo."},
+{"type": "privacy", "dur": 2.4, "text": "Stays on *your phone*", "vo": "And your clips stay on your phone."},
+{"type": "end", "dur": 3.0, "text": "Free to start", "sub": "iPhone or Android?", "vo": "iPhone or Android? Tell us in the comments."}]}
