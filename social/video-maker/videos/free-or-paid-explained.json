@@ -1,0 +1,8 @@
+{"id": "free-or-paid-explained", "composition": "House", "seed": 2701, "speed": 1.05, "voice": "bm_george", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "What does it *cost*?", "label": "💷", "vo": "What does Crease Cam cost?"},
+{"type": "pricing", "dur": 3.6, "text": "Free to *start*", "vo": "It's free to start. Upgrade later only if you want to."},
+{"type": "setup", "dur": 3.6, "text": "Free: the tripod *spot*", "items": ["Bowling 1×", "Batting 3×"], "pick": 1, "vo": "Free gets you the spot: one tripod behind the stumps."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Line up and *record*", "vo": "Line it up and hit record."},
+{"type": "slowmo", "dur": 3.0, "actor": "batter", "fault": "foot", "good": true, "label": "Front foot ✓", "text": "Watch it in *slow-mo*", "vo": "Then watch it back in slow-mo."},
+{"type": "privacy", "dur": 2.4, "text": "Stays on *your phone*", "vo": "And your clips stay on your phone."},
+{"type": "end", "dur": 3.0, "text": "Free to start", "sub": "Batter or bowler?", "vo": "Are you a batter or a bowler? Tell us below."}]}

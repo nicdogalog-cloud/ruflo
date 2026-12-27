@@ -1,0 +1,8 @@
+{"id": "nets-batter-beaten-outside-off", "composition": "House", "seed": 2702, "speed": 1.05, "voice": "bf_lily", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "batter", "text": "Beaten outside *off*?", "label": "😤", "vo": "Always beaten outside off?"},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "beaten", "text": "Played and *missed*", "vo": "Played and missed, again and again."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Zoom to *3×*", "vo": "Tripod behind the stumps, zoom to three times."},
+{"type": "slowmo", "dur": 3.2, "actor": "batter", "label": "Head moving", "text": "Slow it *down*", "vo": "Slow it down. Your head moves as the ball arrives."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Eyes level", "Head still", "Leave the wide ones"], "vo": "Eyes level, head still, and leave the wide ones."},
+{"type": "slowmo", "dur": 2.8, "actor": "batter", "good": true, "label": "Head still ✓", "text": "Next net: *still*", "vo": "Next net, head still and watching it."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Leave or drive?", "vo": "Leave it or drive it? Tell us below."}]}
