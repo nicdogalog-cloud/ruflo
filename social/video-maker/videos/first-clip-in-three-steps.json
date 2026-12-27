@@ -1,0 +1,8 @@
+{"id": "first-clip-in-three-steps", "composition": "House", "seed": 2704, "speed": 1.05, "voice": "bm_fable", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "Your first clip in *3 steps*", "label": "⏱️", "vo": "First nets clip? Three steps."},
+{"type": "setup", "dur": 3.6, "text": "1. Tripod *behind the stumps*", "items": ["Bowling 1×", "Batting 3×"], "pick": 1, "vo": "One. Tripod, one to two metres behind the stumps."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "2. Line up and *record*", "vo": "Two. Line up the stumps and hit record."},
+{"type": "slowmo", "dur": 3.2, "actor": "bowler", "fault": "follow", "good": true, "label": "Looking good ✓", "text": "3. Watch in *slow-mo*", "vo": "Three. Watch it back in slow-mo."},
+{"type": "privacy", "dur": 2.6, "text": "Only *you* see it", "vo": "Your clips stay on your phone."},
+{"type": "pricing", "dur": 2.4, "text": "Free to *start*", "vo": "And it's free to start."},
+{"type": "end", "dur": 3.0, "text": "Free to start", "sub": "Next nets session?", "vo": "When's your next nets session? Tell us below."}]}

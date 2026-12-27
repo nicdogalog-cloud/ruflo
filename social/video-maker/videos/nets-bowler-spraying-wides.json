@@ -1,0 +1,8 @@
+{"id": "nets-bowler-spraying-wides", "composition": "House", "seed": 2703, "speed": 1.05, "voice": "bf_isabella", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "bowler", "text": "Spraying it *wide*?", "label": "🙄", "vo": "Spraying it wide every over?"},
+{"type": "think", "dur": 2.6, "actor": "bowler", "label": "Where's it going?!", "text": "Line all *over*", "vo": "Half your balls miss the cut strip."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Film it at *1×*", "vo": "Tripod behind the stumps, one times zoom."},
+{"type": "slowmo", "dur": 3.2, "actor": "bowler", "label": "Arm points away", "text": "Slow it *down*", "vo": "Slow it down. Your front arm points away from the target."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Aim the front arm", "Eyes on target", "Pull it down"], "vo": "Aim your front arm, eyes on the target, then pull it down."},
+{"type": "nets", "dur": 2.8, "actor": "bowler", "outcome": "beaten", "good": true, "text": "Next net: *on target*", "vo": "Next net, on target and beating the bat."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Line or pace?", "vo": "Line or pace, which matters more? Tell us below."}]}
