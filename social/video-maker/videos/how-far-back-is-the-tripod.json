@@ -1,0 +1,8 @@
+{"id": "how-far-back-is-the-tripod", "composition": "House", "seed": 2804, "speed": 1.05, "voice": "bf_emma", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "How far *back*?", "label": "📏", "vo": "How far back does the tripod go?"},
+{"type": "setup", "dur": 3.8, "text": "*1-2 m* behind the stumps", "items": ["Bowling 1×", "Batting 3×"], "pick": 0, "vo": "One to two metres behind the stumps, at the bowler's end."},
+{"type": "behind", "dur": 3.2, "actor": "bowler", "text": "Whole action in *frame*", "vo": "Bowling? The whole action fits at one times."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Batting? *3×*", "vo": "Batting? Zoom to three times."},
+{"type": "slowmo", "dur": 2.8, "actor": "bowler", "fault": "follow", "good": true, "label": "Looking good ✓", "text": "Then *slow-mo*", "vo": "Then watch it back in slow-mo."},
+{"type": "privacy", "dur": 2.4, "text": "Stays on your *phone*", "vo": "And it stays on your phone."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Bat or bowl?", "vo": "Do you bat or bowl? Tell us below."}]}

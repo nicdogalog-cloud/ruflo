@@ -1,0 +1,8 @@
+{"id": "nets-batter-drives-dying", "composition": "House", "seed": 2803, "speed": 1.05, "voice": "bm_george", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "batter", "text": "Drives dying on the *pitch*?", "label": "😩", "vo": "Your drives dying on the pitch?"},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "middle", "text": "Middled, but *no power*", "vo": "You middle it, but it just stops."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Zoom to *3×*", "vo": "Tripod behind the stumps, zoom to three times."},
+{"type": "slowmo", "dur": 3.2, "actor": "batter", "fault": "follow", "label": "Bat stops at contact", "text": "Slow it *down*", "vo": "Slow it down. Your bat stops at contact."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Hit through the ball", "Hands finish high", "Hold the pose"], "vo": "Hit through the ball, finish with your hands high, and hold it."},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "middle", "good": true, "text": "Next net: *four*", "vo": "Next net, it races away."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Cover or straight?", "vo": "Cover or straight? Tell us below."}]}
