@@ -1,5 +1,7 @@
 import { clips, settings } from './store.js';
 import { Camera, DemoCamera, ZOOM } from './camera.js';
+import { BallSpotter } from './balls.js';
+import { checkBall, drawResult } from './coach.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7,6 +9,7 @@ const app = $('#app');
 // Website preview: no real camera, demo clips instead. Set to false for the real app.
 const DEMO = false;
 const cam = DEMO ? new DemoCamera($('#demoFeed')) : new Camera($('#preview'));
+const spotter = DEMO ? null : new BallSpotter($('#preview'));
 const DEMO_CLIP = { bat: { src: 'demo/bat-1.mp4', thumb: 'demo/hero-batter-nets-thumb.jpg', duration: 4 },
   bowl: { src: 'demo/bowl-1.mp4', thumb: 'demo/nets-empty-lane-thumb.jpg', duration: 4 } };
 let state = settings.get();
@@ -183,6 +186,7 @@ async function toggleRecord() {
   if (!cam.on) { await startCamera(); if (!cam.on) return; }
   if (!app.classList.contains('recording')) {
     try { cam.startRecording(); } catch { return toast("This phone can't record here yet. Try Safari's latest version."); }
+    spotter?.start();
     recStart = Date.now(); recZoom = zoomFor(state.mode);
     app.classList.add('recording', 'recording-lock');
     $('#recPill').hidden = false;
@@ -211,11 +215,12 @@ async function rollClip() {
   rolling = true;
   const thumb = recSnap || cam.snapshot(); recSnap = '';
   const duration = (Date.now() - recStart) / 1000, mode = state.mode;
+  const balls = spotter ? spotter.stop() : [];
   const blob = await cam.stopRecording();
   let goingOn = true;
-  try { cam.startRecording(); } catch { goingOn = false; }
+  try { cam.startRecording(); spotter?.start(); } catch { goingOn = false; }
   recStart = Date.now(); $('#recTime').textContent = '00:00';
-  if (blob && blob.size) { const r = await saveBlob(blob, thumb, duration, mode); if (r && goingOn) toast('5 minutes saved. Still filming.', 2200); }
+  if (blob && blob.size) { const r = await saveBlob(blob, thumb, duration, mode, { balls }); if (r && goingOn) toast('5 minutes saved. Still filming.', 2200); }
   rolling = false;
   if (!goingOn) { clearInterval(recTimer); app.classList.remove('recording', 'recording-lock'); $('#recPill').hidden = true; }
 }
@@ -224,6 +229,7 @@ async function finishRecording(interrupted = false) {
   while (rolling) await new Promise((r) => setTimeout(r, 50));
   const thumb = recSnap || cam.snapshot();
   recSnap = '';
+  const balls = spotter ? spotter.stop() : [];
   const blob = await cam.stopRecording();
   app.classList.remove('recording', 'recording-lock');
   $('#recPill').hidden = true;
@@ -232,7 +238,7 @@ async function finishRecording(interrupted = false) {
     await clips.add(clip); setLastThumb(thumb); return toast('Saved to Clips', 1800);
   }
   if (!blob || !blob.size) return;
-  const r = await saveBlob(blob, thumb, (Date.now() - recStart) / 1000, state.mode);
+  const r = await saveBlob(blob, thumb, (Date.now() - recStart) / 1000, state.mode, { balls });
   if (!r) return;
   if (interrupted) toast('Recording stopped. The part you filmed is saved.', 4000);
   else toast(r.first ? 'Saved on this phone. Film from the same spot next time to compare.' : 'Saved to Clips', r.first ? 4500 : 1800);
@@ -279,7 +285,7 @@ async function renderClips() {
       const b = document.createElement('button');
       b.className = 'clip';
       const time = new Date(c.created).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      b.innerHTML = `${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">${(c.mode === 'bat' ? 'BAT' : 'BOWL') + (c.imported ? ' · PHOTOS' : ` ${c.zoom || ZOOM[c.mode]}x`)}</span><span class="clip-info"><span>${time}</span><span>${fmtDur(c.duration)}</span></span>`;
+      b.innerHTML = `${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">${(c.mode === 'bat' ? 'BAT' : 'BOWL') + (c.imported ? ' · PHOTOS' : ` ${c.zoom || ZOOM[c.mode]}x`)}</span><span class="clip-info"><span>${time}</span><span>${c.balls && c.balls.length ? `${c.balls.length} ball${c.balls.length > 1 ? 's' : ''} · ` : ''}${fmtDur(c.duration)}</span></span>`;
       b.addEventListener('click', () => openPlayer(c));
       grid.append(b);
     });
@@ -341,9 +347,47 @@ function openPlayer(c) {
   $('#pTitle').textContent = MODES[c.mode].name + (c.imported ? ' · from Photos' : ` · ${c.zoom || ZOOM[c.mode]}x`);
   $('#pDate').textContent = new Date(c.created).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   $$('[data-rate]').forEach((b) => b.classList.toggle('is-on', b.dataset.rate === '1'));
+  renderBalls(c);
   $('#player').hidden = false;
   if (cam.on && !app.classList.contains('recording')) cam.stop(), showIdle();
 }
+// Ball buttons: jump straight to each ball the app spotted while filming.
+function renderBalls(c) {
+  const box = $('#pBalls'), list = c.balls || [];
+  box.hidden = !list.length;
+  box.innerHTML = list.length
+    ? `<span class="balls-label">Balls</span>` + list.map((t, i) => `<button class="ball-btn" data-ball="${t}">${i + 1}</button>`).join('')
+    : '';
+}
+$('#pBalls').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ball]');
+  if (!b) return;
+  pv.pause(); pv.currentTime = +b.dataset.ball; syncScrub();
+  $$('.ball-btn').forEach((x) => x.classList.toggle('is-on', x === b));
+});
+// Coach tips (test): checks the chosen ball, or the bit of clip you are on.
+$('#coachBtn').addEventListener('click', async () => {
+  if (!playing) return;
+  pv.pause();
+  const on = $('.ball-btn.is-on'), t = on ? +on.dataset.ball : Math.max(0, pv.currentTime - 0.5);
+  const show = (id, txt) => { const el = $(id); el.hidden = txt == null; if (txt != null) el.textContent = txt; };
+  $('#coachTitle').className = 'sheet-title';
+  show('#coachTitle', on ? `Ball ${on.textContent}` : 'This bit of the clip');
+  ['#coachNum', '#coachText', '#coachDrill'].forEach((id) => show(id, null)); $('#coachPic').hidden = true;
+  show('#coachStep', 'Getting the coach ready…');
+  openSheet('coachSheet');
+  try {
+    const r = await checkBall(url || playing.src, t, playing.mode, (m) => show('#coachStep', m));
+    show('#coachStep', null);
+    show('#coachTitle', r.title);
+    $('#coachTitle').classList.toggle('is-good', r.ok && r.good && !r.mid);
+    $('#coachTitle').classList.toggle('is-work', r.ok && !r.good);
+    show('#coachText', r.text);
+    if (r.ok) { show('#coachNum', r.number); if (r.drill) show('#coachDrill', r.drill); await drawResult($('#coachPic'), r); $('#coachPic').hidden = false; }
+  } catch (err) {
+    show('#coachStep', navigator.onLine ? "The coach couldn't start on this phone. Try again later." : 'The first time, the coach needs internet to download. Try again with Wi-Fi or data.');
+  }
+});
 function closePlayer() {
   pv.pause(); $('#player').hidden = true;
   if (current === 'clips') renderClips();
