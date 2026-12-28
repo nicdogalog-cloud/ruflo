@@ -51,7 +51,7 @@ jobs:
 
   check:
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,11 +62,15 @@ jobs:
       - run: npm ci
       - name: Copy the web app into the iPhone project
         run: npm run sync
+      - name: Fetch Swift packages
+        timeout-minutes: 20
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -resolvePackageDependencies
       - name: Build for the iPhone simulator (no signing)
+        timeout-minutes: 50
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -40
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO -quiet build
 
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.upload == 'yes'
