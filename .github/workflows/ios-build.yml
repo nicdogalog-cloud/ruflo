@@ -37,6 +37,18 @@ defaults:
     working-directory: crease-cam/ios-app
 
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Make the iPhone copy of the web app
+        run: npm run www
+
   check:
     runs-on: macos-26
     timeout-minutes: 40
