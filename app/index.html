@@ -58,8 +58,9 @@
       <p class="ob-kicker">Step 3 of 4</p>
       <h1 class="ob-title">What are you working on?</h1>
       <div class="ob-choices">
-        <button class="choice" data-mode="bat"><span class="choice-big">Batting</span><span class="choice-sub">Zoom 3x on the batter</span></button>
-        <button class="choice" data-mode="bowl"><span class="choice-big">Bowling</span><span class="choice-sub">Zoom 1x, whole pitch</span></button>
+        <button class="choice" data-mode="bat"><span class="choice-big">Batting</span><span class="choice-sub">Starts zoomed in on the batter</span></button>
+        <button class="choice" data-mode="bowl"><span class="choice-big">Bowling</span><span class="choice-sub">Starts wide, the whole pitch</span></button>
+        <button class="choice" data-mode="both"><span class="choice-big">Both</span><span class="choice-sub">Switch any time at the top of the camera</span></button>
       </div>
     </div>
 
@@ -102,12 +103,13 @@
 
       <div class="film-top">
         <div class="seg" role="tablist" aria-label="Mode">
-          <button class="seg-btn" data-setmode="bat" role="tab">Batting <b>3x</b></button>
-          <button class="seg-btn" data-setmode="bowl" role="tab">Bowling <b>1x</b></button>
+          <button class="seg-btn" data-setmode="bat" role="tab">Batting</button>
+          <button class="seg-btn" data-setmode="bowl" role="tab">Bowling</button>
         </div>
         <div class="rec-pill" id="recPill" hidden><span class="rec-dot"></span><span id="recTime">00:00</span></div>
       </div>
 
+      <div class="zoom-row" id="zoomRow" role="group" aria-label="Zoom"></div>
       <div class="film-hint" id="filmHint"></div>
 
       <div class="film-bar">
@@ -128,6 +130,7 @@
           <button class="chip is-on" data-filter="all">All</button>
           <button class="chip" data-filter="bat">Batting</button>
           <button class="chip" data-filter="bowl">Bowling</button>
+          <label class="chip chip-add" id="importBtn">+ From Photos<input type="file" id="importFile" accept="video/*" hidden></label>
         </div>
       </header>
       <div class="clip-list" id="clipList"></div>
@@ -146,6 +149,10 @@
       <div class="card">
         <h2 class="card-title">What this angle can't show</h2>
         <p class="card-text">A true side-on view: stride length, front knee bend and back-lift height from the side.</p>
+      </div>
+      <div class="card card-safe">
+        <h2 class="card-title">Stay safe</h2>
+        <p class="card-text">Keep the tripod behind the bowler's stumps and off the pitch. A straight drive can come back fast, so stand it behind the net or the stumps, never in the ball's path. Ask before filming anyone else, and for juniors ask a parent too.</p>
       </div>
       <div class="card pro-teaser" data-pro>
         <span class="badge">PRO</span>
@@ -170,6 +177,7 @@
       <div class="group">
         <div class="row row-info"><span>Videos stay on this phone</span><span class="row-note">Nothing is uploaded</span></div>
         <div class="row"><span>Clips saved</span><span class="row-note" id="clipCount">0</span></div>
+        <div class="row"><span>Space used</span><span class="row-note" id="spaceUsed">…</span></div>
         <button class="row row-danger" id="deleteAll"><span>Delete all Crease Cam clips</span></button>
       </div>
 
@@ -234,6 +242,13 @@
     <div class="sheet-grab"></div>
     <div class="guide-card-slot"></div>
     <button class="btn btn-yellow" data-close-sheet>I'm set up</button>
+  </section>
+
+  <section class="sheet" id="installSheet" hidden>
+    <div class="sheet-grab"></div>
+    <h2 class="sheet-title">Keep Crease Cam on your home screen</h2>
+    <p class="sheet-text">Your clips are safest in the home-screen app. In Safari, tap the Share button, then <b>Add to Home Screen</b>. Open Crease Cam from that icon from now on.</p>
+    <button class="btn btn-yellow" data-close-sheet>OK</button>
   </section>
 
   <section class="sheet" id="proSheet" hidden>

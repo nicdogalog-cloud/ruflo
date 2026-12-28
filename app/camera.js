@@ -28,6 +28,9 @@ export class Camera {
 
   get on() { return !!this.stream; }
 
+  // Highest zoom offered: the phone's own limit, or 4x when the app has to crop.
+  get maxZoom() { return this.hwZoom ? Math.max(1, this.hwZoom.max) : 4; }
+
   async start() {
     if (this.stream) return;
     const stream = await navigator.mediaDevices.getUserMedia({

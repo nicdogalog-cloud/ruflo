@@ -25,21 +25,44 @@ function renderGuides() {
   const m = MODES[state.mode];
   $$('.guide-card-slot').forEach((slot) => {
     if (!slot.firstElementChild) slot.append($('#guideTpl').content.cloneNode(true));
-    $('[data-gc="modeName"]', slot).textContent = m.name.toUpperCase();
+    $('[data-gc="modeName"]', slot).textContent = m.name;
     $('[data-gc="sees"]', slot).textContent = m.sees;
-    $('[data-gc="zoom"]', slot).textContent = m.zoom;
+    $('[data-gc="zoom"]', slot).textContent = `${zoomFor(state.mode)}x`;
     $('[data-gc="zoomNote"]', slot).textContent = m.zoomNote;
     $('[data-gc="watch"]', slot).textContent = m.watch;
     $('[data-gc="cone"]', slot).setAttribute('d', m.cone);
   });
 }
 
-/* ---------------- mode ---------------- */
+/* ---------------- mode and zoom ---------------- */
+// Each mode remembers the zoom you last picked (batting starts at 3x, bowling at 1x).
+const zoomFor = (mode) => (state.zoom && state.zoom[mode]) || ZOOM[mode];
+function filmHint() {
+  const m = MODES[state.mode];
+  $('#filmHint').textContent = `${m.name} · zoom ${zoomFor(state.mode)}x · ${m.hint}`;
+}
+function renderZoom() {
+  const row = $('#zoomRow');
+  if (!cam.on || DEMO) { row.innerHTML = ''; return; }
+  const max = cam.maxZoom;
+  const levels = [1, 2, 3, 4, 5, 6, 8, 10].filter((z) => z <= max + 0.01);
+  const cur = zoomFor(state.mode);
+  row.innerHTML = levels.map((z) => `<button class="zoom-btn${z === cur ? ' is-on' : ''}" data-zoom="${z}" aria-pressed="${z === cur}">${z}x</button>`).join('');
+}
+function setZoom(z) {
+  state = settings.set({ zoom: { ...(state.zoom || {}), [state.mode]: z } });
+  if (cam.on) cam.setZoom(z);
+  renderZoom(); filmHint(); renderGuides();
+}
+$('#zoomRow').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-zoom]');
+  if (b) setZoom(+b.dataset.zoom);
+});
 function setMode(mode) {
   state = settings.set({ mode });
   $$('[data-setmode]').forEach((b) => b.classList.toggle('is-on', b.dataset.setmode === mode));
-  $('#filmHint').textContent = `${MODES[mode].name} · zoom ${MODES[mode].zoom} · ${MODES[mode].hint}`;
-  if (cam.on) cam.setZoom(ZOOM[mode]);
+  if (cam.on) cam.setZoom(zoomFor(mode));
+  renderZoom(); filmHint();
   renderGuides();
 }
 
@@ -105,13 +128,20 @@ $('#onboard').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.age) { state = settings.set({ family: b.dataset.age === 'junior' }); showStep(b.dataset.age === 'junior' ? 'parent' : 'private'); }
-  else if (b.dataset.mode) { setMode(b.dataset.mode); state = settings.set({ defMode: b.dataset.mode }); showStep('guide'); }
+  else if (b.dataset.mode) {
+    const m = b.dataset.mode === 'both' ? 'bowl' : b.dataset.mode;   // "Both" starts wide; switch at the top
+    setMode(m); state = settings.set({ defMode: m, both: b.dataset.mode === 'both' }); showStep('guide');
+  }
   else if (b.dataset.next) showStep(b.dataset.next);
   else if ('finish' in b.dataset) {
     state = settings.set({ onboarded: true });
     $('#onboard').hidden = true;
     go('film');
     startCamera();
+    if (navigator.standalone === false && !localStorage.getItem('cc.installTip')) {
+      try { localStorage.setItem('cc.installTip', '1'); } catch {}
+      setTimeout(() => openSheet('installSheet'), 1200);
+    }
   }
 });
 
@@ -123,7 +153,9 @@ function showIdle() {
 async function startCamera() {
   try {
     await cam.start();
-    await cam.setZoom(ZOOM[state.mode]);
+    const z = Math.min(zoomFor(state.mode), cam.maxZoom);
+    await cam.setZoom(z);
+    renderZoom();
     $('#vfIdle').hidden = true; $('#vfError').hidden = true;
     if (!DEMO && !navigator.wakeLock && !sessionStorage.getItem('cc.lockTip')) {
       sessionStorage.setItem('cc.lockTip', '1');
@@ -142,13 +174,16 @@ $('#startCam').addEventListener('click', () => {
 });
 $('#retryCam').addEventListener('click', startCamera);
 
-let recStart = 0, recTimer = 0, recSnap = '';
+let recStart = 0, recTimer = 0, recSnap = '', rolling = false, recZoom = 1;
+// Long sessions are saved as 5-minute clips. This keeps each clip small enough
+// for the phone's memory and makes a ball easier to find later.
+const CLIP_MAX = 300;
 async function toggleRecord() {
   if (state.family === 'pending') return toast('A parent or guardian needs to finish setup before filming.');
   if (!cam.on) { await startCamera(); if (!cam.on) return; }
   if (!app.classList.contains('recording')) {
     try { cam.startRecording(); } catch { return toast("This phone can't record here yet. Try Safari's latest version."); }
-    recStart = Date.now();
+    recStart = Date.now(); recZoom = zoomFor(state.mode);
     app.classList.add('recording', 'recording-lock');
     $('#recPill').hidden = false;
     $('#recTime').textContent = '00:00';
@@ -156,30 +191,51 @@ async function toggleRecord() {
       const s = Math.floor((Date.now() - recStart) / 1000);
       $('#recTime').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       if (s === 1) recSnap = cam.snapshot();
+      if (s >= CLIP_MAX && !rolling) rollClip();
     }, 250);
     navigator.vibrate?.(15);
   } else {
     await finishRecording();
   }
 }
+async function saveBlob(blob, thumb, duration, mode, extra = {}) {
+  const first = !(await clips.all()).length;
+  const clip = { id: String(Date.now()), created: Date.now(), mode, zoom: recZoom, duration, blob, type: blob.type, thumb, ...extra };
+  try { await clips.add(clip); }
+  catch { toast("Your phone is out of space, so this clip can't be saved. Free up some space and try again.", 4500); return null; }
+  navigator.storage?.persist?.();
+  setLastThumb(thumb);
+  return { first };
+}
+async function rollClip() {
+  rolling = true;
+  const thumb = recSnap || cam.snapshot(); recSnap = '';
+  const duration = (Date.now() - recStart) / 1000, mode = state.mode;
+  const blob = await cam.stopRecording();
+  let goingOn = true;
+  try { cam.startRecording(); } catch { goingOn = false; }
+  recStart = Date.now(); $('#recTime').textContent = '00:00';
+  if (blob && blob.size) { const r = await saveBlob(blob, thumb, duration, mode); if (r && goingOn) toast('5 minutes saved. Still filming.', 2200); }
+  rolling = false;
+  if (!goingOn) { clearInterval(recTimer); app.classList.remove('recording', 'recording-lock'); $('#recPill').hidden = true; }
+}
 async function finishRecording(interrupted = false) {
   clearInterval(recTimer);
+  while (rolling) await new Promise((r) => setTimeout(r, 50));
   const thumb = recSnap || cam.snapshot();
   recSnap = '';
   const blob = await cam.stopRecording();
   app.classList.remove('recording', 'recording-lock');
   $('#recPill').hidden = true;
-  if (!DEMO && (!blob || !blob.size)) return;
-  const first = !(await clips.all()).length;
-  const clip = DEMO
-    ? { id: String(Date.now()), created: Date.now(), mode: state.mode, duration: (Date.now() - recStart) / 1000, src: DEMO_CLIP[state.mode].src, thumb }
-    : { id: String(Date.now()), created: Date.now(), mode: state.mode, duration: (Date.now() - recStart) / 1000, blob, type: blob.type, thumb };
-  try { await clips.add(clip); }
-  catch { return toast("Your phone is out of space, so this clip can't be saved. Free up some space and try again.", 4500); }
-  navigator.storage?.persist?.();
-  setLastThumb(thumb);
+  if (DEMO) {
+    const clip = { id: String(Date.now()), created: Date.now(), mode: state.mode, duration: (Date.now() - recStart) / 1000, src: DEMO_CLIP[state.mode].src, thumb };
+    await clips.add(clip); setLastThumb(thumb); return toast('Saved to Clips', 1800);
+  }
+  if (!blob || !blob.size) return;
+  const r = await saveBlob(blob, thumb, (Date.now() - recStart) / 1000, state.mode);
+  if (!r) return;
   if (interrupted) toast('Recording stopped. The part you filmed is saved.', 4000);
-  else toast(first ? 'Saved on this phone. Film from the same spot next time to compare.' : 'Saved to Clips', first ? 4500 : 1800);
+  else toast(r.first ? 'Saved on this phone. Film from the same spot next time to compare.' : 'Saved to Clips', r.first ? 4500 : 1800);
 }
 $('#recBtn').addEventListener('click', toggleRecord);
 document.addEventListener('visibilitychange', () => {
@@ -223,7 +279,7 @@ async function renderClips() {
       const b = document.createElement('button');
       b.className = 'clip';
       const time = new Date(c.created).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      b.innerHTML = `${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">${c.mode === 'bat' ? 'BAT 3x' : 'BOWL 1x'}</span><span class="clip-info"><span>${time}</span><span>${fmtDur(c.duration)}</span></span>`;
+      b.innerHTML = `${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">${(c.mode === 'bat' ? 'BAT' : 'BOWL') + (c.imported ? ' · PHOTOS' : ` ${c.zoom || ZOOM[c.mode]}x`)}</span><span class="clip-info"><span>${time}</span><span>${fmtDur(c.duration)}</span></span>`;
       b.addEventListener('click', () => openPlayer(c));
       grid.append(b);
     });
@@ -231,6 +287,43 @@ async function renderClips() {
     box.append(sec);
   }
 }
+// Add a video that's already in Photos (filmed with the phone's own camera).
+function probeVideo(file) {
+  return new Promise((res) => {
+    const v = document.createElement('video'), u = URL.createObjectURL(file);
+    let done = false;
+    const finish = (thumb) => {
+      if (done) return;
+      done = true;
+      const d = isFinite(v.duration) ? v.duration : 0;
+      URL.revokeObjectURL(u);
+      res({ duration: d, thumb });
+    };
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u;
+    v.addEventListener('loadedmetadata', () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); });
+    v.addEventListener('seeked', () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 480; c.height = 300;
+        const vw = v.videoWidth, vh = v.videoHeight, k = Math.max(c.width / vw, c.height / vh);
+        c.getContext('2d').drawImage(v, (c.width - vw * k) / 2, (c.height - vh * k) / 2, vw * k, vh * k);
+        finish(c.toDataURL('image/jpeg', 0.72));
+      } catch { finish(''); }
+    });
+    v.addEventListener('error', () => finish(''));
+    setTimeout(() => finish(''), 8000);
+  });
+}
+$('#importFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (!f.type.startsWith('video/')) return toast('Please pick a video.');
+  toast('Adding your video…', 1500);
+  const { duration, thumb } = await probeVideo(f);
+  const mode = filter === 'all' ? state.mode : filter;
+  const r = await saveBlob(f, thumb, duration, mode, { imported: true, zoom: null });
+  if (r) { toast('Added to Clips', 1800); renderClips(); }
+});
 $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
   filter = b.dataset.filter;
   $$('[data-filter]').forEach((x) => x.classList.toggle('is-on', x === b));
@@ -245,7 +338,7 @@ function openPlayer(c) {
   url && URL.revokeObjectURL(url);
   url = c.blob ? URL.createObjectURL(c.blob) : '';
   pv.src = url || c.src; pv.playbackRate = 1; pv.load();
-  $('#pTitle').textContent = MODES[c.mode].name + (c.mode === 'bat' ? ' · 3x' : ' · 1x');
+  $('#pTitle').textContent = MODES[c.mode].name + (c.imported ? ' · from Photos' : ` · ${c.zoom || ZOOM[c.mode]}x`);
   $('#pDate').textContent = new Date(c.created).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   $$('[data-rate]').forEach((b) => b.classList.toggle('is-on', b.dataset.rate === '1'));
   $('#player').hidden = false;
@@ -308,6 +401,8 @@ async function renderSettings() {
   $$('[data-defmode]').forEach((b) => b.classList.toggle('is-on', b.dataset.defmode === state.defMode));
   $('#optGuide').checked = !!state.showGuide;
   $('#clipCount').textContent = String((await clips.all()).length);
+  const est = await navigator.storage?.estimate?.().catch(() => null);
+  $('#spaceUsed').textContent = est && est.usage != null ? (est.usage > 1e9 ? `${(est.usage / 1e9).toFixed(1)} GB` : `${Math.round(est.usage / 1e6)} MB`) : 'Not shown on this phone';
   $('#familyNote').textContent = state.family ? 'Under-18 player ›' : 'Not needed';
 }
 $$('[data-defmode]').forEach((b) => b.addEventListener('click', () => {
