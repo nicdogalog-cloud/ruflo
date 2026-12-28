@@ -220,6 +220,8 @@
     </header>
     <div class="player-stage"><video id="pVideo" playsinline></video><div class="vf-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <div class="scrub"><input type="range" id="pScrub" min="0" max="1000" value="0"><div class="scrub-times mono"><span id="pCur">0:00.0</span><span id="pDur">0:00.0</span></div></div>
+    <div class="balls" id="pBalls" hidden></div>
+    <button class="coach-btn" id="coachBtn">Coach tips for this ball <b>TEST</b></button>
     <div class="player-controls">
       <button class="icon-btn" id="stepBack" aria-label="Back one frame"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
       <button class="play-btn" id="pPlay" aria-label="Play"><svg viewBox="0 0 24 24" class="i-play"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" class="i-pause"><path d="M7 4h4v16H7zM14 4h4v16h-4z" fill="currentColor"/></svg></button>
@@ -242,6 +244,19 @@
     <div class="sheet-grab"></div>
     <div class="guide-card-slot"></div>
     <button class="btn btn-yellow" data-close-sheet>I'm set up</button>
+  </section>
+
+  <section class="sheet" id="coachSheet" hidden>
+    <div class="sheet-grab"></div>
+    <span class="badge">Test feature</span>
+    <h2 class="sheet-title" id="coachTitle">Coach tips</h2>
+    <p class="sheet-text" id="coachStep">Getting the coach ready…</p>
+    <canvas class="coach-pic" id="coachPic" hidden></canvas>
+    <p class="coach-num mono" id="coachNum" hidden></p>
+    <p class="sheet-text" id="coachText" hidden></p>
+    <p class="coach-drill" id="coachDrill" hidden></p>
+    <p class="coach-small">Checks one thing for bowling (body lean as you let go) and one for batting (head movement), the things this camera spot sees best. It can be wrong. Your video never leaves your phone. The first time, the checker downloads once (about 10 MB).</p>
+    <button class="btn btn-yellow" data-close-sheet>Done</button>
   </section>
 
   <section class="sheet" id="installSheet" hidden>
