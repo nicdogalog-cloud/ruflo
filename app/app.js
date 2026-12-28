@@ -72,9 +72,17 @@ function confirm(title, text, yesLabel) {
   return new Promise((res) => {
     const yes = () => { cleanup(); closeSheets(); res(true); };
     const no = () => { cleanup(); res(false); };
-    const cleanup = () => { $('#confirmYes').removeEventListener('click', yes); $('#scrim').removeEventListener('click', no); };
+    // Cancel and the scrim both answer "no", and every listener is removed,
+    // so an old "yes" can never fire on a later delete.
+    const cancel = $('#confirmSheet [data-close-sheet]');
+    const cleanup = () => {
+      $('#confirmYes').removeEventListener('click', yes);
+      $('#scrim').removeEventListener('click', no);
+      cancel.removeEventListener('click', no);
+    };
     $('#confirmYes').addEventListener('click', yes);
-    $('#scrim').addEventListener('click', no, { once: true });
+    $('#scrim').addEventListener('click', no);
+    cancel.addEventListener('click', no);
   });
 }
 
@@ -117,6 +125,10 @@ async function startCamera() {
     await cam.start();
     await cam.setZoom(ZOOM[state.mode]);
     $('#vfIdle').hidden = true; $('#vfError').hidden = true;
+    if (!DEMO && !navigator.wakeLock && !sessionStorage.getItem('cc.lockTip')) {
+      sessionStorage.setItem('cc.lockTip', '1');
+      toast('Tip: in Settings › Display & Brightness, set Auto-Lock to Never while you film, so the screen stays on.', 6000);
+    }
   } catch (err) {
     $('#vfIdle').hidden = true; $('#vfError').hidden = false;
   }
@@ -172,6 +184,8 @@ async function finishRecording(interrupted = false) {
 $('#recBtn').addEventListener('click', toggleRecord);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && app.classList.contains('recording')) finishRecording(true);
+  // The phone drops the keep-awake lock when you leave; ask again on return.
+  if (!document.hidden && cam.on) cam.keepAwake?.();
 });
 
 function setLastThumb(src) {

@@ -14,6 +14,16 @@ export class Camera {
     this.rec = null;
     this.chunks = [];
     this.raf = 0;
+    this.wake = null;     // screen wake lock, so the phone doesn't lock mid-session
+  }
+
+  // Keep the screen on while the camera is open. A locked phone stops filming.
+  async keepAwake() {
+    if (!this.stream || this.wake || !navigator.wakeLock) return;
+    try {
+      this.wake = await navigator.wakeLock.request('screen');
+      this.wake.addEventListener('release', () => { this.wake = null; });
+    } catch { this.wake = null; }
   }
 
   get on() { return !!this.stream; }
@@ -30,10 +40,12 @@ export class Camera {
     this.hwZoom = caps.zoom ? { min: caps.zoom.min, max: caps.zoom.max } : null;
     this.video.srcObject = stream;
     await this.video.play().catch(() => {});
+    this.keepAwake();
   }
 
   stop() {
     if (!this.stream) return;
+    if (this.wake) { this.wake.release().catch(() => {}); this.wake = null; }
     this.stream.getTracks().forEach((t) => t.stop());
     this.stream = this.track = null;
     this.video.srcObject = null;
@@ -57,7 +69,11 @@ export class Camera {
   recordStream() {
     if (this.cropZoom <= 1) return this.stream;
     const v = this.video, c = document.createElement('canvas');
-    c.width = 1280; c.height = 720;
+    // Match the camera's own shape (tall when the phone is upright), so the
+    // zoomed clip is never squashed. Longest side up to 1280.
+    const vw0 = v.videoWidth || 1280, vh0 = v.videoHeight || 720;
+    const k = 1280 / Math.max(vw0, vh0);
+    c.width = Math.round(vw0 * k / 2) * 2; c.height = Math.round(vh0 * k / 2) * 2;
     const g = c.getContext('2d');
     const draw = () => {
       const vw = v.videoWidth, vh = v.videoHeight;
