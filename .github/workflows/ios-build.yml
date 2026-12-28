@@ -50,7 +50,7 @@ jobs:
         run: npm run www
 
   check:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +71,7 @@ jobs:
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.upload == 'yes'
     needs: check
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
