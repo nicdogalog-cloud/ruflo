@@ -1,0 +1,16 @@
+{
+  "appId": "com.creasecam.app",
+  "appName": "Crease Cam",
+  "webDir": "www",
+  "backgroundColor": "#0f1b2d",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f1b2d",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#0f1b2d", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0f1b2d", "overlaysWebView": true }
+  }
+}

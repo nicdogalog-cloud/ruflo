@@ -1,0 +1,6 @@
+/* Crease Cam App Store version only. Version 1.0 is free: no Pro buttons. */
+.native [data-pro],
+.native #proSheet,
+.native #installSheet,
+.native #restore { display: none !important; }
+.native body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

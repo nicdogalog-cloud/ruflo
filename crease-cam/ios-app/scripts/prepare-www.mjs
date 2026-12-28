@@ -1,0 +1,53 @@
+// Copies the Crease Cam web app (../app) into www/ and adds the iPhone-app-only bits.
+// Run: npm run www   (or npm run sync, which also copies www into the Xcode project)
+// Set APP_SRC to use a different copy of the web app.
+import { cpSync, rmSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const src = resolve(root, process.env.APP_SRC || '../app');
+const out = join(root, 'www');
+const SITE = 'https://nicdogalog-cloud.github.io/ruflo/';
+const SKIP = new Set(['demo', 'manifest.webmanifest', '.DS_Store']);
+
+if (!existsSync(join(src, 'index.html'))) {
+  console.error(`No web app found at ${src} (set APP_SRC).`);
+  process.exit(1);
+}
+
+rmSync(out, { recursive: true, force: true });
+cpSync(src, out, { recursive: true, filter: (p) => !SKIP.has(p.split(/[\\/]/).pop()) });
+cpSync(join(root, 'native'), out, { recursive: true });
+
+function edit(file, pairs) {
+  const path = join(out, file);
+  let text = readFileSync(path, 'utf8');
+  for (const [find, replace] of pairs) {
+    const hit = find instanceof RegExp ? find.test(text) : text.includes(find);
+    if (!hit) {
+      console.error(`prepare-www: could not find ${find} in ${file}. The web app changed; update scripts/prepare-www.mjs.`);
+      process.exit(1);
+    }
+    text = text.replace(find, replace);
+  }
+  writeFileSync(path, text);
+}
+
+edit('index.html', [
+  // Fonts ship inside the app: no Google request, so "Data Not Collected" stays true and it works offline.
+  [/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\s*<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/,
+   '<link rel="stylesheet" href="fonts.css">'],
+  [/<link rel="manifest"[^>]*>\s*/, ''],
+  // Help, privacy and terms live on the website; the app opens them in Safari.
+  [/href="\.\.\/(help|privacy|terms)\.html"/g, (m, page) => `href="${SITE}${page}.html"`],
+  ['<link rel="stylesheet" href="app.css">',
+   '<link rel="stylesheet" href="app.css">\n<link rel="stylesheet" href="native.css">\n<script src="native.js"></script>'],
+]);
+
+edit('app.js', [
+  ["Try Safari's latest version.", 'Update your iPhone, then try again.'],
+]);
+
+const left = readFileSync(join(out, 'index.html'), 'utf8').match(/https?:\/\/[^"'\s)]+/g) || [];
+console.log(`www ready from ${src}${left.length ? `\nweb links still in index.html: ${left.join(', ')}` : ''}`);
