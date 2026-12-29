@@ -107,7 +107,7 @@
           <button class="seg-btn" data-setmode="bowl" role="tab">Bowling</button>
         </div>
         <div class="ball-flash" id="ballFlash" aria-live="polite"><span id="ballFlashText">Ball</span></div>
-        <div class="rec-pill" id="recPill" hidden><span class="rec-dot"></span><span id="recTime">00:00</span></div>
+        <div class="rec-pill" id="recPill" hidden><span class="rec-dot"></span><span>Session</span><span id="recTime">00:00</span></div>
       </div>
 
       <div class="zoom-row" id="zoomRow" role="group" aria-label="Zoom"></div>
@@ -115,12 +115,11 @@
 
       <div class="film-bar">
         <button class="thumb-btn" id="lastClip" aria-label="Last clip"><span class="thumb-empty"></span></button>
-        <button class="rec-btn" id="recBtn" aria-label="Record"><span class="rec-inner"></span></button>
+        <button class="rec-btn" id="recBtn" aria-label="Start or end session"><span class="rec-inner"></span></button>
         <button class="icon-btn" id="showGuide" aria-label="Guide card">
           <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 12h8M8 15h5" stroke="currentColor" stroke-width="1.8"/></svg>
         </button>
       </div>
-      <div class="toast" id="toast" hidden></div>
     </section>
 
     <!-- CLIPS -->
@@ -131,7 +130,7 @@
           <button class="chip is-on" data-filter="all">All</button>
           <button class="chip" data-filter="bat">Batting</button>
           <button class="chip" data-filter="bowl">Bowling</button>
-          <button class="chip" data-filter="balls">Balls</button>
+          <button class="chip" data-filter="sessions">Sessions</button>
           <label class="chip chip-add" id="importBtn">+ From Photos<input type="file" id="importFile" accept="video/*" hidden></label>
         </div>
       </header>
@@ -239,6 +238,23 @@
       <button class="tool tool-danger" id="deleteClip"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Delete</span></button>
     </div>
   </section>
+
+  <section class="review" id="review" hidden>
+    <header class="player-head">
+      <button class="icon-btn" id="closeReview" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="player-meta"><span id="rvTitle">Session</span><span class="mono" id="rvDate"></span></div>
+      <span class="icon-btn" aria-hidden="true"></span>
+    </header>
+    <div class="review-body">
+      <div class="card rv-card" id="rvSummary"></div>
+      <p class="group-label" id="rvPickLabel">Tap a ball to watch it. Untick any you don't want to keep.</p>
+      <div class="clip-grid" id="rvGrid"></div>
+      <button class="ball-edit rv-whole" id="rvWhole">Missed a ball? Watch the whole session</button>
+    </div>
+    <div class="review-foot"><button class="btn btn-yellow" id="rvSave">Save balls</button></div>
+  </section>
+
+  <div class="toast" id="toast" hidden></div>
 
   <!-- SHEETS -->
   <div class="scrim" id="scrim" hidden></div>
