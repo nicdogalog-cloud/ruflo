@@ -256,7 +256,7 @@ async function finishRecording(interrupted = false) {
   const r = await saveBlob(blob, thumb, (Date.now() - recStart) / 1000, state.mode, { balls });
   if (!r) return;
   if (interrupted) toast('Session stopped. What you filmed is saved.', 4000);
-  openReview(sessionId);
+  openReview(sessionId, true);
 }
 $('#recBtn').addEventListener('click', toggleRecord);
 document.addEventListener('visibilitychange', () => {
@@ -483,12 +483,14 @@ function closePlayer() {
 /* ---------------- session review ---------------- */
 // After "End session": every ball, tick the ones to keep, coach them, read the report.
 let rv = null;
-async function openReview(id) {
+async function openReview(id, auto = false) {
   if (!id) return;
-  rv = { id, skip: new Set() };
+  rv = { id, skip: new Set(), msg: '' };
   if (cam.on && !app.classList.contains('recording')) cam.stop(), showIdle();
   $('#review').hidden = false;
   await renderReview();
+  // Straight after a session the coach starts by itself, ball by ball.
+  if (auto) coachSession();
 }
 async function renderReview() {
   if (!rv) return;
@@ -501,7 +503,8 @@ async function renderReview() {
   $('#rvSummary').innerHTML = !n
     ? '<p class="card-title">No balls spotted</p><p class="card-text">The app didn\'t pick up any balls. If it missed some, watch the whole session below and tap "+ Mark a ball here".</p>'
     : `<p class="card-title">${n} ball${n > 1 ? 's' : ''} this session</p>${rep || '<p class="card-text">Get the coach to look at every ball and tell you what went well and what to work on.</p>'}`
-      + (todo ? `<button class="btn btn-yellow btn-sm" id="rvCoach">${rep ? `Coach the other ${todo} ball${todo > 1 ? 's' : ''}` : 'Coach this session'} <b class="test-tag">TEST</b></button>` : '');
+      + (rv.msg ? `<p class="rv-working"><span class="rv-spin"></span>${rv.msg}</p>`
+        : todo ? `<button class="btn btn-yellow btn-sm" id="rvCoach">${rep ? `Coach the other ${todo} ball${todo > 1 ? 's' : ''}` : 'Coach this session'} <b class="test-tag">TEST</b></button>` : '');
   const grid = $('#rvGrid');
   grid.innerHTML = '';
   s.items.forEach((it) => {
@@ -524,15 +527,17 @@ async function renderReview() {
 }
 $('#closeReview').addEventListener('click', () => { $('#review').hidden = true; rv = null; if (current === 'clips') renderClips(); });
 $('#rvWhole').addEventListener('click', () => rv?.parts[0] && openPlayer(rv.parts[0]));
-$('#rvSummary').addEventListener('click', async (e) => {
-  const b = e.target.closest('#rvCoach');
-  if (!b || !rv) return;
-  b.disabled = true;
-  const todo = rv.items.filter((it) => !it.coach);
+let coaching = false;
+async function coachSession() {
+  if (!rv || coaching) return;
+  coaching = true;
+  const me = rv, todo = rv.items.filter((it) => !it.coach);
   let k = 0;
   for (const it of todo) {
+    if (rv !== me) break;           // left the session page
     k++;
-    b.textContent = `Coaching ball ${it.no} (${k} of ${todo.length})…`;
+    me.msg = `Coach is watching ball ${it.no} (${k} of ${todo.length})…`;
+    await renderReview();
     const c = await clips.get(it.clip.id); if (!c) continue;
     const u = URL.createObjectURL(c.blob);
     try {
@@ -540,11 +545,13 @@ $('#rvSummary').addEventListener('click', async (e) => {
       const v = verdictOf(await checkBall(u, t, c.mode));
       if (it.i === null) c.coach = v; else { bs[it.i].coach = v; c.balls = bs; }
       await clips.add(c);
-    } catch { URL.revokeObjectURL(u); toast(navigator.onLine ? "The coach couldn't start on this phone." : 'The first time, the coach needs internet to download.', 3500); break; }
+    } catch { URL.revokeObjectURL(u); toast(navigator.onLine ? "The coach couldn't start on this phone." : 'The coach needs internet the first time. Try again with Wi-Fi or data.', 3500); break; }
     URL.revokeObjectURL(u);
   }
-  renderReview();
-});
+  me.msg = ''; coaching = false;
+  if (rv === me) renderReview();
+}
+$('#rvSummary').addEventListener('click', (e) => { if (e.target.closest('#rvCoach')) coachSession(); });
 $('#rvSave').addEventListener('click', async () => {
   if (!rv) return;
   const b = $('#rvSave');

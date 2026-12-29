@@ -90,6 +90,9 @@ function judgeBowl(frames, aspect) {
   // Release = the frame where a hand is highest above the shoulders.
   let rel = good[0], best = -1;
   for (const f of good) { const sh = mid(f.p[SH_L], f.p[SH_R]).y, hi = sh - Math.min(f.p[WR_L].y, f.p[WR_R].y); if (hi > best) best = hi, rel = f; }
+  // Only trust it if a hand is really up high (arm above the head), or we never saw you let go.
+  const torso = mid(rel.p[HIP_L], rel.p[HIP_R]).y - mid(rel.p[SH_L], rel.p[SH_R]).y;
+  if (best < torso * 0.35) return unsure("Couldn't see the moment you let go of the ball. Make sure all of you is in the picture as you bowl.");
   const i = good.indexOf(rel), near = good.slice(Math.max(0, i - 1), i + 2);
   // Lean of the line from hips to shoulders, measured in real picture shape (x is stretched by the aspect).
   const leans = near.map((f) => { const s = mid(f.p[SH_L], f.p[SH_R]), h = mid(f.p[HIP_L], f.p[HIP_R]); return Math.abs(Math.atan2((s.x - h.x) * aspect, h.y - s.y)) * 180 / Math.PI; }).sort((a, b) => a - b);
