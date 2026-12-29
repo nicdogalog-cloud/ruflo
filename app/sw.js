@@ -1,5 +1,5 @@
 // Offline shell for the Crease Cam app. Network first, cache as fallback.
-const CACHE = 'creasecam-app-v10';
+const CACHE = 'creasecam-app-v11';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'store.js', 'camera.js', 'balls.js', 'coach.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
