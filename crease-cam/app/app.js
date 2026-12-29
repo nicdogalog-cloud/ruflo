@@ -446,7 +446,7 @@ $('#coachBtn').addEventListener('click', async () => {
   const show = (id, txt) => { const el = $(id); el.hidden = txt == null; if (txt != null) el.textContent = txt; };
   $('#coachTitle').className = 'sheet-title';
   show('#coachTitle', seg ? `Ball ${seg.i + 1}` : playing.kind === 'ball' ? `Ball ${playing.no || ''}` : 'This bit of the clip');
-  ['#coachNum', '#coachText', '#coachDrill'].forEach((id) => show(id, null)); $('#coachPic').hidden = true;
+  ['#coachNum', '#coachText', '#coachDrill'].forEach((id) => show(id, null)); $('#coachPic').hidden = true; $('#coachMore').innerHTML = '';
   show('#coachStep', 'Getting the coach ready…');
   openSheet('coachSheet');
   try {
@@ -461,6 +461,15 @@ $('#coachBtn').addEventListener('click', async () => {
     $('#coachTitle').classList.toggle('is-work', r.ok && !r.good);
     show('#coachText', r.text);
     if (r.ok) { show('#coachNum', r.number); if (r.drill) show('#coachDrill', r.drill); await drawResult($('#coachPic'), r); $('#coachPic').hidden = false; }
+    // Any other findings for this ball, under the main one.
+    (r.checks || []).filter((x) => x.title !== r.title).forEach((x) => {
+      const d = document.createElement('div');
+      d.className = `rv-block ${!x.good ? 'v-work' : x.mid ? 'v-ok' : 'v-good'}`;
+      const b = document.createElement('b'); b.textContent = x.title;
+      const s = document.createElement('span'); s.textContent = x.text;
+      const n = document.createElement('em'); n.textContent = x.number + (x.drill ? ` · ${x.drill}` : '');
+      d.append(b, s, n); $('#coachMore').append(d);
+    });
   } catch (err) {
     show('#coachStep', navigator.onLine ? "The coach couldn't start on this phone. Try again later." : 'The first time, the coach needs internet to download. Try again with Wi-Fi or data.');
   }
