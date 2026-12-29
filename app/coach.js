@@ -95,12 +95,34 @@ function judgeBowl(frames, aspect) {
   const leans = near.map((f) => { const s = mid(f.p[SH_L], f.p[SH_R]), h = mid(f.p[HIP_L], f.p[HIP_R]); return Math.abs(Math.atan2((s.x - h.x) * aspect, h.y - s.y)) * 180 / Math.PI; }).sort((a, b) => a - b);
   const lean = leans[Math.floor(leans.length / 2)];
   const deg = Math.round(lean);
-  const base = { ok: true, img: rel.img, draw: { kind: 'lean', p: rel.p }, number: `Body lean at release: about ${deg}°` };
-  if (deg >= 22) return { ...base, good: false, title: 'Falling away as you let go',
+  const base = { ok: true, img: rel.img, draw: { kind: 'lean', p: rel.p } };
+  const leanC = deg >= 22 ? { good: false, title: 'Falling away as you let go', number: `Body lean at release: about ${deg}°`,
     text: 'Your body tips over to the side as the ball comes out. That can make it hard to control line, and it puts strain on your back. Try to stay tall, with your chest up and your head over your front leg.',
-    drill: 'Drill: bowl 6 balls off a short run, only thinking "tall". Film them and compare.' };
-  if (deg <= 14) return { ...base, good: true, title: 'Staying tall at the crease', text: 'Your body stays nice and upright as you let go. Keep doing that.' };
-  return { ...base, good: true, mid: true, title: 'A little lean, nothing big', text: 'Your body leans a bit as you let go. That is normal. Keep an eye on it if it grows.' };
+    drill: 'Drill: bowl 6 balls off a short run, only thinking "tall". Film them and compare.' }
+    : deg <= 14 ? { good: true, title: 'Staying tall at the crease', number: `Body lean at release: about ${deg}°`, text: 'Your body stays nice and upright as you let go. Keep doing that.' }
+    : { good: true, mid: true, title: 'A little lean, nothing big', number: `Body lean at release: about ${deg}°`, text: 'Your body leans a bit as you let go. That is normal. Keep an eye on it if it grows.' };
+  // Arm at release: from behind you see how upright the bowling arm is (shoulder to hand).
+  const arms = near.map((f) => {
+    const L = f.p[WR_L].y < f.p[WR_R].y, sh = f.p[L ? SH_L : SH_R], wr = f.p[L ? WR_L : WR_R];
+    if (!seen(f.p, L ? WR_L : WR_R) || sh.y - wr.y <= 0) return null;
+    return Math.abs(Math.atan2((wr.x - sh.x) * aspect, sh.y - wr.y)) * 180 / Math.PI;
+  }).filter((x) => x != null).sort((a, b) => a - b);
+  let armC = null;
+  if (arms.length) {
+    const a = Math.round(arms[Math.floor(arms.length / 2)]);
+    if (a >= 40) armC = { good: false, title: 'Arm coming round low', number: `Bowling arm at release: about ${a}° from upright`,
+      text: 'Your bowling arm comes round to the side as you let go, instead of over the top. A higher arm usually helps you bowl straighter and get more bounce.',
+      drill: 'Drill: stand at the crease and bowl gently, brushing your ear with your bowling arm. Then try it off a short run.' };
+    else if (a <= 25) armC = { good: true, title: 'High arm at release', number: `Bowling arm at release: about ${a}° from upright`, text: 'Your bowling arm comes nice and high over the top.' };
+  }
+  return combine(base, [leanC, armC]);
+}
+
+// One ball can have more than one finding. The main one is the first thing to work on, if any.
+function combine(base, list) {
+  const checks = list.filter(Boolean);
+  const main = checks.find((c) => !c.good) || checks[0];
+  return { ...base, ...main, checks };
 }
 
 function judgeBat(frames) {
@@ -114,6 +136,10 @@ function judgeBat(frames) {
   for (const f of good) { const d = Math.abs(off(f) - start); if (d > drift) drift = d, worst = f; }
   const pct = Math.round(drift * 100);
   const base = { ok: true, img: worst.img, draw: { kind: 'head', p: worst.p }, number: `Head moved sideways: about ${pct}% of your leg length` };
+  return combine(base, [headCheck(drift, base.number)]);
+}
+function headCheck(drift, number) {
+  const base = { number };
   if (drift >= 0.35) return { ...base, good: false, title: 'Head falling over',
     text: 'Your head moves away to the side as the ball arrives, so your weight goes with it. Try to keep your head still and lead with it towards the ball, eyes level.',
     drill: 'Drill: gentle throw-downs. Freeze when you finish the shot and check your head is over your front foot.' };
@@ -135,6 +161,8 @@ export function drawResult(canvas, r) {
         const s = mid(p[SH_L], p[SH_R]), h = mid(p[HIP_L], p[HIP_R]);
         line(h, { x: h.x, y: h.y - (h.y - s.y) * 1.3 }, 'rgba(255,255,255,.8)', [8, 8]);
         line(h, s, r.good ? '#3ccf6e' : '#f2b705');
+        const L = p[WR_L].y < p[WR_R].y;
+        line(p[L ? SH_L : SH_R], p[L ? WR_L : WR_R], '#2f8cff');
       } else {
         const a = mid(p[AN_L], p[AN_R]);
         line(a, { x: a.x, y: p[NOSE].y - 0.05 }, 'rgba(255,255,255,.8)', [8, 8]);
@@ -146,3 +174,4 @@ export function drawResult(canvas, r) {
     img.src = r.img;
   });
 }
+export const _test = { judgeBowl, judgeBat };
