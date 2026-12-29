@@ -268,3 +268,10 @@ svg { display: block; }
 .ball-all { padding: 0 12px; font: 600 13px var(--f-body); }
 .ball-edit { flex: none; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--line); background: transparent; color: var(--muted); font: 600 13px var(--f-body); white-space: nowrap; }
 .balls-empty { color: var(--muted); padding: 8px 4px; }
+
+/* Live "Ball" signal while filming: a blue ring round the whole screen, big enough to see from the bowler's mark. */
+.ball-flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; display: flex; align-items: flex-start; justify-content: center;
+  border: 14px solid #2f8cff; border-radius: 44px; box-shadow: inset 0 0 60px rgba(47,140,255,.7), 0 0 40px rgba(47,140,255,.6); }
+.ball-flash span { margin-top: calc(env(safe-area-inset-top) + 70px); padding: 10px 26px; border-radius: 999px; background: #2f8cff; color: #fff; font: 700 34px/1 var(--f-display); }
+.ball-flash.is-on { animation: ballFlash 1.6s ease-out; }
+@keyframes ballFlash { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }

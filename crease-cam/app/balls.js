@@ -70,6 +70,7 @@ export class BallSpotter {
           let thumb = '';
           try { thumb = this.snap ? this.snap() : ''; } catch {}
           this.marks.push({ t: Math.max(0, (this.burst.t - this.t0) / 1000 - LEAD_S), thumb });
+          try { this.onBall?.(); } catch {}
         }
         this.burst = null; this.quietSince = 0;
       }

@@ -10,6 +10,15 @@ const app = $('#app');
 const DEMO = false;
 const cam = DEMO ? new DemoCamera($('#demoFeed')) : new Camera($('#preview'));
 const spotter = DEMO ? null : new BallSpotter($('#preview'), () => cam.snapshot());
+// While filming: flash a blue ring and "Ball 3" so you can see from your mark that it was picked up.
+let ballCount = 0;
+if (spotter) spotter.onBall = () => {
+  ballCount++;
+  const f = $('#ballFlash');
+  $('#ballFlashText').textContent = `Ball ${ballCount}`;
+  f.classList.remove('is-on'); void f.offsetWidth; f.classList.add('is-on');
+  navigator.vibrate?.(40);
+};
 const DEMO_CLIP = { bat: { src: 'demo/bat-1.mp4', thumb: 'demo/hero-batter-nets-thumb.jpg', duration: 4 },
   bowl: { src: 'demo/bowl-1.mp4', thumb: 'demo/nets-empty-lane-thumb.jpg', duration: 4 } };
 let state = settings.get();
@@ -190,7 +199,7 @@ async function toggleRecord() {
   if (!cam.on) { await startCamera(); if (!cam.on) return; }
   if (!app.classList.contains('recording')) {
     try { cam.startRecording(); } catch { return toast("This phone can't record here yet. Try Safari's latest version."); }
-    spotter?.start();
+    ballCount = 0; spotter?.start();
     recStart = Date.now(); recZoom = zoomFor(state.mode);
     app.classList.add('recording', 'recording-lock');
     $('#recPill').hidden = false;
