@@ -63,6 +63,9 @@ if (existsSync(join(out, 'coach.js'))) {
   ]);
   const html = join(out, 'index.html');
   writeFileSync(html, readFileSync(html, 'utf8').replace(' The first time, the checker downloads once (about 10 MB).', ''));
+  // The coach never needs internet in the iPhone app, so drop the "needs internet" hint if present.
+  const appJs = join(out, 'app.js');
+  writeFileSync(appJs, readFileSync(appJs, 'utf8').replace("'The first time, the coach needs internet to download. Try again with Wi-Fi or data.'", "\"The coach couldn't start. Close Crease Cam and try again.\""));
 }
 
 edit('app.js', [

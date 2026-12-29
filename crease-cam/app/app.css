@@ -252,7 +252,7 @@ svg { display: block; }
 .zoom-btn { min-width: 44px; height: 44px; padding: 0 8px; border-radius: 999px; background: rgba(10,20,34,.72); color: var(--off); font: 600 14px var(--f-mono); }
 .zoom-btn.is-on { background: var(--yellow); color: var(--navy); }
 
-.balls { display: flex; align-items: center; gap: 8px; padding: 4px 20px 0; overflow-x: auto; }
+.balls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 20px 0; }
 .balls-label { font-size: 13px; color: var(--muted); margin-right: 2px; }
 .ball-btn { flex: none; min-width: 40px; height: 36px; border-radius: 999px; background: #1c2a40; color: var(--off); font: 600 14px var(--f-mono); }
 .ball-btn.is-on { background: var(--yellow); color: var(--navy); }
@@ -265,3 +265,6 @@ svg { display: block; }
 .coach-small { margin: 0; font-size: 12px; color: var(--muted); }
 #coachTitle.is-work { color: var(--yellow); }
 #coachTitle.is-good { color: #3ccf6e; }
+.ball-all { padding: 0 12px; font: 600 13px var(--f-body); }
+.ball-edit { flex: none; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--line); background: transparent; color: var(--muted); font: 600 13px var(--f-body); white-space: nowrap; }
+.balls-empty { color: var(--muted); padding: 8px 4px; }

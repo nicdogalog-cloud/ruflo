@@ -2,18 +2,18 @@
 // From the tripod behind the bowler's stumps, the bowler runs right past the
 // phone just before letting go of the ball. That makes a big burst of movement
 // in the picture that lasts about a second. Each one after a quiet spell = one ball.
-// We mark the clip half a second before the burst, so the replay starts with
+// We mark the clip a second before the burst, so the replay starts with
 // the bowler's last strides and runs through to the shot.
 
 const W = 64, H = 36;          // tiny copy of the picture, cheap to compare
 const EVERY = 100;             // look 10 times a second
 const QUIET_MS = 1000;         // needs this long of calm before a new ball
 const GAP_MS = 5000;           // two balls can't be closer than this
-const LEAD_S = 0.5;            // start the replay this much before the burst
+const LEAD_S = 1.0;            // start the replay this much before the burst (last strides)
 
 export class BallSpotter {
-  constructor(video) {
-    this.video = video;
+  constructor(video, snap = null) {
+    this.video = video; this.snap = snap;   // snap() = a small picture of this ball for the Balls list
     this.c = document.createElement('canvas');
     this.c.width = W; this.c.height = H;
     this.g = this.c.getContext('2d', { willReadFrequently: true });
@@ -29,7 +29,7 @@ export class BallSpotter {
     this.timer = setInterval(() => this.tick(), EVERY);
   }
 
-  // Returns the ball times (seconds from the start of the clip).
+  // Returns the balls: { t: seconds from the start of the clip, thumb }.
   stop() {
     clearInterval(this.timer); this.timer = 0;
     return this.marks.slice();
@@ -67,7 +67,9 @@ export class BallSpotter {
       if (this.burst.n >= 8) {
         if (this.burst.hits >= 6 && now - this.lastBall >= GAP_MS) {
           this.lastBall = now;
-          this.marks.push(Math.max(0, (this.burst.t - this.t0) / 1000 - LEAD_S));
+          let thumb = '';
+          try { thumb = this.snap ? this.snap() : ''; } catch {}
+          this.marks.push({ t: Math.max(0, (this.burst.t - this.t0) / 1000 - LEAD_S), thumb });
         }
         this.burst = null; this.quietSince = 0;
       }

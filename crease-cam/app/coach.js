@@ -69,7 +69,7 @@ export async function checkBall(src, t, mode, onStep = () => {}) {
   c.width = Math.round(box.sw * box.k); c.height = Math.round(box.sh * box.k);
   const g = c.getContext('2d', { willReadFrequently: true });
   // Bowling: from the last strides to just after letting go. Batting: while the ball arrives and is played.
-  const from = mode === 'bowl' ? t : t + 0.6, to = Math.min((v.duration || t + 3) - 0.05, from + 2);
+  const from = mode === 'bowl' ? t + 0.3 : t + 1.1, to = Math.min((v.duration || t + 3) - 0.05, from + 2);
   const frames = [];
   for (let s = from; s <= to; s += STEP) {
     onStep(`Watching ball… ${Math.round(((s - from) / (to - from)) * 100)}%`);
