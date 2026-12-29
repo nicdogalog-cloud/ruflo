@@ -2,6 +2,7 @@ import { clips, settings } from './store.js';
 import { Camera, DemoCamera, ZOOM } from './camera.js';
 import { BallSpotter } from './balls.js';
 import { checkBall, drawResult } from './coach.js';
+import { canCut, cutClip } from './clipcut.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -501,9 +502,41 @@ $$('[data-rate]').forEach((b) => b.addEventListener('click', () => {
   $$('[data-rate]').forEach((x) => x.classList.toggle('is-on', x === b));
 }));
 $('#closePlayer').addEventListener('click', closePlayer);
+// Save to Photos / send. Watching one ball? Just that ball is cut out (about 4 s
+// of work on the phone). The whole recording stays as it is.
+let cutFile = null;
+async function shareFile(file) {
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch {}
+  } else {
+    const a = document.createElement('a'), u = URL.createObjectURL(file);
+    a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  }
+}
+$('#shareCutBtn').addEventListener('click', () => { closeSheets(); if (cutFile) shareFile(cutFile); });
 $('#saveClip').addEventListener('click', async () => {
   if (!playing) return;
   if (!playing.blob) return toast('In the app, this saves the clip to your Photos.');
+  if (seg && canCut()) {
+    const n = seg.i + 1, s = seg;
+    $('#saveClip').disabled = true;
+    toast(`Cutting out ball ${n}…`, 4500);
+    try {
+      const blob = await cutClip(url, s.start, s.end);
+      const ext = blob.type.includes('webm') ? 'webm' : 'mp4';
+      cutFile = new File([blob], `crease-cam-ball-${n}-${playing.id}.${ext}`, { type: blob.type });
+      $('#cutTitle').textContent = `Ball ${n} is ready`;
+      $('#shareCutBtn').textContent = 'Save or send this ball';
+      openSheet('cutSheet');
+    } catch {
+      const ext = (playing.type || '').includes('webm') ? 'webm' : 'mp4';
+      cutFile = new File([playing.blob], `crease-cam-${playing.id}.${ext}`, { type: playing.type || 'video/mp4' });
+      $('#cutTitle').textContent = "Couldn't cut out just this ball";
+      openSheet('cutSheet');
+      $('#shareCutBtn').textContent = 'Save or send the whole recording';
+    } finally { $('#saveClip').disabled = false; }
+    return;
+  }
   const ext = (playing.type || '').includes('webm') ? 'webm' : 'mp4';
   const file = new File([playing.blob], `crease-cam-${playing.id}.${ext}`, { type: playing.type || 'video/mp4' });
   if (navigator.canShare?.({ files: [file] })) {
