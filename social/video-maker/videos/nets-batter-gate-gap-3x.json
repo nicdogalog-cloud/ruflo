@@ -1,0 +1,8 @@
+{"id": "nets-batter-gate-gap-3x", "composition": "House", "seed": 2902, "speed": 1.05, "voice": "bf_lily", "scenes": [
+{"type": "hook", "dur": 2.4, "actor": "batter", "text": "Bowled through the *gate*?", "label": "😱", "vo": "Getting bowled through the gate?"},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "beaten", "text": "Stumps *gone*", "vo": "The ball sneaks between bat and pad."},
+{"type": "behind", "dur": 3.2, "actor": "batter", "text": "Zoom to *3×*", "vo": "Tripod behind the stumps, zoom to three times."},
+{"type": "slowmo", "dur": 3.2, "actor": "batter", "fault": "bat", "label": "Gap by the pad", "text": "Slow it *down*", "vo": "Slow it down. There's a gap by your pad."},
+{"type": "steps", "dur": 3.6, "text": "The *fix*", "items": ["Bat next to pad", "Elbow leads", "Play it late"], "vo": "Keep bat by pad, lead with your elbow, and play it late."},
+{"type": "nets", "dur": 2.8, "actor": "batter", "outcome": "middle", "good": true, "text": "Next net: *blocked*", "vo": "Next net, solid as a rock."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Block or leave?", "vo": "Block it or leave it? Tell us below."}]}

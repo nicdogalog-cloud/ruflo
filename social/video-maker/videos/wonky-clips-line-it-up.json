@@ -1,0 +1,8 @@
+{"id": "wonky-clips-line-it-up", "composition": "House", "seed": 2901, "speed": 1.05, "voice": "bm_fable", "scenes": [
+{"type": "hook", "dur": 2.4, "text": "Nets clips look *wonky*?", "label": "😵", "vo": "Do your nets clips look wonky?"},
+{"type": "think", "dur": 2.6, "actor": "bowler", "label": "Can't see a thing!", "text": "Half the net *missing*", "vo": "Half the net's missing from the shot."},
+{"type": "setup", "dur": 3.4, "text": "Tripod *behind the stumps*", "items": ["Bowling 1×", "Batting 3×"], "pick": 0, "vo": "Put the tripod one to two metres behind the stumps."},
+{"type": "behind", "dur": 3.4, "actor": "bowler", "text": "Line up the *stumps*", "vo": "Line the stumps up in the guide until it says lined up."},
+{"type": "behind", "dur": 3.0, "actor": "batter", "text": "Batting? *3×*", "vo": "Batting? Zoom to three times."},
+{"type": "slowmo", "dur": 2.6, "actor": "batter", "text": "Then *slow-mo*", "vo": "Then watch it back in slow-mo."},
+{"type": "end", "dur": 2.8, "text": "Free to start", "sub": "Ever filmed a net?", "vo": "Ever filmed your nets? Tell us below."}]}
