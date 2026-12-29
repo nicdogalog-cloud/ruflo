@@ -117,7 +117,7 @@ svg { display: block; }
 .rec-inner { width: 64px; height: 64px; border-radius: 50%; background: var(--red); transition: all .22s cubic-bezier(.3,.7,.4,1); }
 .recording .rec-inner { width: 30px; height: 30px; border-radius: 7px; }
 .rec-btn[disabled] { opacity: .45; }
-.toast { position: absolute; left: 24px; right: 24px; margin: 0 auto; width: fit-content; bottom: calc(var(--tab-h) + var(--sb) + 150px);
+.toast { position: fixed; z-index: 50; left: 24px; right: 24px; margin: 0 auto; width: fit-content; bottom: calc(var(--tab-h) + var(--sb) + 150px);
   padding: 12px 18px; border-radius: 14px; background: rgba(238,243,236,.96); color: var(--navy); font-weight: 600; font-size: 15px; text-align: center;
   box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: rise .25s ease both; }
 
@@ -275,3 +275,28 @@ svg { display: block; }
 .ball-flash span { margin-top: calc(env(safe-area-inset-top) + 70px); padding: 10px 26px; border-radius: 999px; background: #2f8cff; color: #fff; font: 700 34px/1 var(--f-display); }
 .ball-flash.is-on { animation: ballFlash 1.6s ease-out; }
 @keyframes ballFlash { 0% { opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Session review */
+.review { position: fixed; inset: 0; z-index: 25; background: var(--navy); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+.review-body { flex: 1; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.review-foot { padding: 10px 16px calc(env(safe-area-inset-bottom) + 12px); border-top: 1px solid var(--line); }
+.review-foot .btn { width: 100%; }
+.rv-card { margin-top: 4px; display: flex; flex-direction: column; gap: 10px; }
+.rv-card .card-title, .rv-card .card-text, .rv-card p { margin: 0; }
+.rv-count { font-size: 13px; color: var(--muted); }
+.rv-bars { display: flex; gap: 3px; height: 22px; border-radius: 6px; overflow: hidden; }
+.rv-bar { display: grid; place-items: center; font: 600 12px var(--f-mono); color: var(--navy); }
+.v-good { --v: #3ccf6e; } .v-ok { --v: #9fb3c8; } .v-work { --v: #f2b705; } .v-unsure { --v: #5a6b80; }
+.rv-bar { background: var(--v); }
+.rv-block { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #1c2a40; border-left: 4px solid var(--v); font-size: 14px; }
+.rv-block span { color: var(--muted); }
+.rv-block em { font-style: normal; font-size: 13px; }
+.rv-note { font-size: 12px; color: var(--muted); }
+.test-tag { font: 600 10px var(--f-mono); background: var(--navy); color: var(--yellow); padding: 2px 5px; border-radius: 4px; margin-left: 6px; }
+.rv-tile { cursor: pointer; }
+.rv-tile.is-skip { opacity: .45; }
+.rv-verdict { position: absolute; top: 8px; right: 44px; z-index: 1; font: 600 10px/1 var(--f-mono); padding: 4px 6px; border-radius: 5px; background: var(--v); color: var(--navy); }
+.rv-keep { position: absolute; top: 6px; right: 6px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: rgba(5,10,18,.5); color: var(--navy); font: 700 16px/1 var(--f-body); }
+.rv-tile:not(.is-skip) .rv-keep { background: var(--yellow); border-color: var(--yellow); }
+.rv-whole { align-self: center; }
+.rec-pill span + span { margin-left: 2px; }

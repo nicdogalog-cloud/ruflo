@@ -3,6 +3,7 @@ import { Camera, DemoCamera, ZOOM } from './camera.js';
 import { BallSpotter } from './balls.js';
 import { checkBall, drawResult } from './coach.js';
 import { canCut, cutClip } from './clipcut.js';
+import { sessOf, ballsOf, verdictOf, sessionItems, summary, tileHTML } from './review.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,16 +27,16 @@ let state = settings.get();
 let current = 'film';
 let filter = 'all';
 // Each spotted ball is a 4-second clip: from the last strides to the shot.
-// The whole recording is always kept too, so a missed ball is never lost.
+// The long recording is kept until you have picked your balls, so a missed ball is never lost.
 const BALL_LEN = 4;
-const ballsOf = (c) => (c.balls || []).map((b) => (typeof b === 'number' ? { t: b } : b));
+let sessionId = '';
 
 /* ---------------- guide card ---------------- */
 const MODES = {
   bat: { name: 'Batting', sees: "The batter face-on, over the bowler's shoulder.", zoom: '3x', zoomNote: 'tight on the batter',
-    watch: 'Head position, stance and trigger, front foot stride, bat path, balance.', cone: 'M292 75L80 60L80 90Z', hint: 'Record, then bat' },
+    watch: 'Head position, stance and trigger, front foot stride, bat path, balance.', cone: 'M292 75L80 60L80 90Z', hint: 'Start a session, then bat' },
   bowl: { name: 'Bowling', sees: 'You from behind as you bowl, and the whole pitch.', zoom: '1x', zoomNote: 'wide, whole pitch',
-    watch: 'Last strides, front foot landing and no-balls, arm and release, line and where it pitches, follow-through.', cone: 'M292 75L40 46L40 104Z', hint: 'Record, then bowl' },
+    watch: 'Last strides, front foot landing and no-balls, arm and release, line and where it pitches, follow-through.', cone: 'M292 75L40 46L40 104Z', hint: 'Start a session, then bowl' },
 };
 
 function renderGuides() {
@@ -200,7 +201,7 @@ async function toggleRecord() {
   if (!cam.on) { await startCamera(); if (!cam.on) return; }
   if (!app.classList.contains('recording')) {
     try { cam.startRecording(); } catch { return toast("This phone can't record here yet. Try Safari's latest version."); }
-    ballCount = 0; spotter?.start();
+    ballCount = 0; sessionId = String(Date.now()); spotter?.start();
     recStart = Date.now(); recZoom = zoomFor(state.mode);
     app.classList.add('recording', 'recording-lock');
     $('#recPill').hidden = false;
@@ -218,7 +219,7 @@ async function toggleRecord() {
 }
 async function saveBlob(blob, thumb, duration, mode, extra = {}) {
   const first = !(await clips.all()).length;
-  const clip = { id: String(Date.now()), created: Date.now(), mode, zoom: recZoom, duration, blob, type: blob.type, thumb, ...extra };
+  const clip = { id: String(Date.now()), created: Date.now(), started: Date.now() - duration * 1000, session: sessionId || undefined, mode, zoom: recZoom, duration, blob, type: blob.type, thumb, ...extra };
   try { await clips.add(clip); }
   catch { toast("Your phone is out of space, so this clip can't be saved. Free up some space and try again.", 4500); return null; }
   navigator.storage?.persist?.();
@@ -254,8 +255,8 @@ async function finishRecording(interrupted = false) {
   if (!blob || !blob.size) return;
   const r = await saveBlob(blob, thumb, (Date.now() - recStart) / 1000, state.mode, { balls });
   if (!r) return;
-  if (interrupted) toast('Recording stopped. The part you filmed is saved.', 4000);
-  else toast(r.first ? 'Saved on this phone. Film from the same spot next time to compare.' : 'Saved to Clips', r.first ? 4500 : 1800);
+  if (interrupted) toast('Session stopped. What you filmed is saved.', 4000);
+  openReview(sessionId);
 }
 $('#recBtn').addEventListener('click', toggleRecord);
 document.addEventListener('visibilitychange', () => {
@@ -284,7 +285,7 @@ function dayLabel(ts) {
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 async function renderClips() {
-  if (filter === 'balls') return renderBallList();
+  if (filter === 'sessions') return renderSessions();
   const list = (await clips.all()).filter((c) => filter === 'all' || c.mode === filter);
   const box = $('#clipList');
   box.innerHTML = '';
@@ -300,7 +301,7 @@ async function renderClips() {
       const b = document.createElement('button');
       b.className = 'clip';
       const time = new Date(c.created).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      b.innerHTML = `${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">${(c.mode === 'bat' ? 'BAT' : 'BOWL') + (c.imported ? ' · PHOTOS' : ` ${c.zoom || ZOOM[c.mode]}x`)}</span><span class="clip-info"><span>${time}</span><span>${c.balls && c.balls.length ? `${c.balls.length} ball${c.balls.length > 1 ? 's' : ''} · ` : ''}${fmtDur(c.duration)}</span></span>`;
+      b.innerHTML = `${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">${c.kind === 'ball' ? `BALL ${c.no || ''}` : (c.mode === 'bat' ? 'BAT' : 'BOWL') + (c.imported ? ' · PHOTOS' : ` ${c.zoom || ZOOM[c.mode]}x`)}</span><span class="clip-info"><span>${time}</span><span>${c.balls && c.balls.length ? `${c.balls.length} ball${c.balls.length > 1 ? 's' : ''} · ` : ''}${fmtDur(c.duration)}</span></span>`;
       b.addEventListener('click', () => openPlayer(c));
       grid.append(b);
     });
@@ -308,34 +309,34 @@ async function renderClips() {
     box.append(sec);
   }
 }
-// Every ball from every session, newest session first.
-async function renderBallList() {
-  const list = (await clips.all()).filter((c) => ballsOf(c).length);
+// Sessions: one card per net session. Tap to see its balls and report.
+async function renderSessions() {
+  const all = await clips.all();
   const box = $('#clipList');
   box.innerHTML = '';
   $('#clipsEmpty').hidden = true;
-  if (!list.length) {
-    box.innerHTML = '<p class="balls-empty">No balls spotted yet. Film a few balls from behind the bowler and each one shows up here as its own short clip.</p>';
+  const groups = new Map();
+  all.forEach((c) => { const k = sessOf(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
+  const cards = [...groups.entries()].map(([id, cs]) => {
+    const balls = cs.reduce((n, c) => n + (c.kind === 'ball' ? 1 : c.reviewed ? 0 : ballsOf(c).length), 0);
+    return { id, cs, balls, when: Math.min(...cs.map((c) => c.started || c.created)) };
+  }).filter((g) => g.balls);
+  if (!cards.length) {
+    box.innerHTML = '<p class="balls-empty">No sessions with balls yet. Tap the record button to start a session, bowl or bat, then tap it again to end. Your balls show up here.</p>';
     return;
   }
-  for (const c of list) {
-    const bs = ballsOf(c);
-    const when = `${dayLabel(c.created)}, ${new Date(c.created).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
-    const sec = document.createElement('div');
-    sec.innerHTML = `<p class="day-label">${when} · ${MODES[c.mode].name} · ${bs.length} ball${bs.length > 1 ? 's' : ''}</p>`;
-    const grid = document.createElement('div');
-    grid.className = 'clip-grid';
-    bs.forEach((b, i) => {
-      const t = document.createElement('button');
-      t.className = 'clip';
-      t.dataset.ballTile = i;
-      t.innerHTML = `${b.thumb || c.thumb ? `<img src="${b.thumb || c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">BALL ${i + 1}</span><span class="clip-info"><span>${MODES[c.mode].name}</span><span>0:0${BALL_LEN}</span></span>`;
-      t.addEventListener('click', () => openPlayer(c, i));
-      grid.append(t);
-    });
-    sec.append(grid);
-    box.append(sec);
+  const grid = document.createElement('div');
+  grid.className = 'clip-grid';
+  for (const g of cards) {
+    const first = g.cs.find((c) => c.kind === 'ball') || g.cs[0];
+    const thumb = first.kind === 'ball' ? first.thumb : ballsOf(first)[0]?.thumb || first.thumb;
+    const b = document.createElement('button');
+    b.className = 'clip';
+    b.innerHTML = `${thumb ? `<img src="${thumb}" alt="">` : ''}<span class="clip-tag ${first.mode}">${MODES[first.mode].name.toUpperCase()}</span><span class="clip-info"><span>${dayLabel(g.when)}, ${new Date(g.when).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span><span>${g.balls} ball${g.balls > 1 ? 's' : ''}</span></span>`;
+    b.addEventListener('click', () => openReview(g.id));
+    grid.append(b);
   }
+  box.append(grid);
 }
 // Add a video that's already in Photos (filmed with the phone's own camera).
 function probeVideo(file) {
@@ -407,13 +408,14 @@ function setBall(i) {
   pv.pause();
   if (seg) pv.currentTime = seg.start;
   $('#pTitle').textContent = seg ? `Ball ${i + 1} of ${bs.length} · ${MODES[playing.mode].name}`
-    : MODES[playing.mode].name + (playing.imported ? ' · from Photos' : ` · ${playing.zoom || ZOOM[playing.mode]}x`);
+    : playing.kind === 'ball' ? `Ball ${playing.no || ''} · ${MODES[playing.mode].name}` : MODES[playing.mode].name + (playing.imported ? ' · from Photos' : ` · ${playing.zoom || ZOOM[playing.mode]}x`);
   renderBalls(playing);
   syncScrub();
 }
 function renderBalls(c) {
   const box = $('#pBalls'), list = ballsOf(c);
-  box.hidden = false;
+  box.hidden = c.kind === 'ball';
+  if (c.kind === 'ball') { box.innerHTML = ''; return; }
   box.innerHTML = (list.length ? `<span class="balls-label">Balls</span>` + list.map((b, i) => `<button class="ball-btn${seg && seg.i === i ? ' is-on' : ''}" data-ball="${i}">${i + 1}</button>`).join('')
     + `<button class="ball-btn ball-all${seg ? '' : ' is-on'}" data-ball="all">Whole clip</button>` : '')
     + (c.blob || c.src ? (seg ? '<button class="ball-edit" data-ball-edit="remove">Not a ball</button>' : '<button class="ball-edit" data-ball-edit="add">+ Mark a ball here</button>') : '');
@@ -440,16 +442,20 @@ $('#pBalls').addEventListener('click', async (e) => {
 $('#coachBtn').addEventListener('click', async () => {
   if (!playing) return;
   pv.pause();
-  const t = seg ? seg.start : Math.max(0, pv.currentTime - 0.5);
+  const t = seg ? seg.start : playing.kind === 'ball' ? 0 : Math.max(0, pv.currentTime - 0.5);
   const show = (id, txt) => { const el = $(id); el.hidden = txt == null; if (txt != null) el.textContent = txt; };
   $('#coachTitle').className = 'sheet-title';
-  show('#coachTitle', seg ? `Ball ${seg.i + 1}` : 'This bit of the clip');
+  show('#coachTitle', seg ? `Ball ${seg.i + 1}` : playing.kind === 'ball' ? `Ball ${playing.no || ''}` : 'This bit of the clip');
   ['#coachNum', '#coachText', '#coachDrill'].forEach((id) => show(id, null)); $('#coachPic').hidden = true;
   show('#coachStep', 'Getting the coach ready…');
   openSheet('coachSheet');
   try {
-    const r = await checkBall(url || playing.src, t, playing.mode, (m) => show('#coachStep', m));
+    const c = playing, i = seg ? seg.i : null;
+    const r = await checkBall(url || c.src, t, c.mode, (m) => show('#coachStep', m));
     show('#coachStep', null);
+    // Keep the result with the ball, for the session report.
+    if (c.kind === 'ball') { c.coach = verdictOf(r); clips.add(c); }
+    else if (i != null) { const bs = ballsOf(c); if (bs[i]) { bs[i].coach = verdictOf(r); c.balls = bs; clips.add(c); } }
     show('#coachTitle', r.title);
     $('#coachTitle').classList.toggle('is-good', r.ok && r.good && !r.mid);
     $('#coachTitle').classList.toggle('is-work', r.ok && !r.good);
@@ -461,8 +467,110 @@ $('#coachBtn').addEventListener('click', async () => {
 });
 function closePlayer() {
   pv.pause(); $('#player').hidden = true;
-  if (current === 'clips') renderClips();
+  if (!$('#review').hidden) renderReview();
+  else if (current === 'clips') renderClips();
 }
+
+/* ---------------- session review ---------------- */
+// After "End session": every ball, tick the ones to keep, coach them, read the report.
+let rv = null;
+async function openReview(id) {
+  if (!id) return;
+  rv = { id, skip: new Set() };
+  if (cam.on && !app.classList.contains('recording')) cam.stop(), showIdle();
+  $('#review').hidden = false;
+  await renderReview();
+}
+async function renderReview() {
+  if (!rv) return;
+  const s = await sessionItems(clips, rv.id);
+  rv.items = s.items; rv.parts = s.parts.filter((c) => !c.reviewed); rv.mode = s.mode;
+  $('#rvTitle').textContent = `${MODES[s.mode].name} session`;
+  $('#rvDate').textContent = isFinite(s.when) ? new Date(s.when).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const n = s.items.length, todo = s.items.filter((it) => !it.coach).length;
+  const rep = summary(s.items, MODES[s.mode].name);
+  $('#rvSummary').innerHTML = !n
+    ? '<p class="card-title">No balls spotted</p><p class="card-text">The app didn\'t pick up any balls. If it missed some, watch the whole session below and tap "+ Mark a ball here".</p>'
+    : `<p class="card-title">${n} ball${n > 1 ? 's' : ''} this session</p>${rep || '<p class="card-text">Get the coach to look at every ball and tell you what went well and what to work on.</p>'}`
+      + (todo ? `<button class="btn btn-yellow btn-sm" id="rvCoach">${rep ? `Coach the other ${todo} ball${todo > 1 ? 's' : ''}` : 'Coach this session'} <b class="test-tag">TEST</b></button>` : '');
+  const grid = $('#rvGrid');
+  grid.innerHTML = '';
+  s.items.forEach((it) => {
+    const d = document.createElement('div');
+    d.className = 'clip rv-tile' + (rv.skip.has(it.key) ? ' is-skip' : '');
+    d.setAttribute('role', 'button');
+    d.innerHTML = tileHTML(it) + `<button class="rv-keep" aria-label="Keep ball ${it.no}">${rv.skip.has(it.key) ? '' : '✓'}</button>`;
+    d.addEventListener('click', (e) => {
+      if (e.target.closest('.rv-keep')) { rv.skip.has(it.key) ? rv.skip.delete(it.key) : rv.skip.add(it.key); return renderReview(); }
+      openPlayer(it.clip, it.i);
+    });
+    grid.append(d);
+  });
+  $('#rvPickLabel').hidden = !n;
+  $('#rvWhole').hidden = !rv.parts.length;
+  const keep = s.items.filter((it) => !rv.skip.has(it.key) && it.i !== null).length;
+  const drop = s.items.filter((it) => rv.skip.has(it.key) && it.i === null).length;
+  $('#rvSave').hidden = rv.parts.length ? !keep : !drop;
+  $('#rvSave').textContent = rv.parts.length ? `Save ${keep} ball${keep === 1 ? '' : 's'}` : `Delete ${drop} unticked ball${drop > 1 ? 's' : ''}`;
+}
+$('#closeReview').addEventListener('click', () => { $('#review').hidden = true; rv = null; if (current === 'clips') renderClips(); });
+$('#rvWhole').addEventListener('click', () => rv?.parts[0] && openPlayer(rv.parts[0]));
+$('#rvSummary').addEventListener('click', async (e) => {
+  const b = e.target.closest('#rvCoach');
+  if (!b || !rv) return;
+  b.disabled = true;
+  const todo = rv.items.filter((it) => !it.coach);
+  let k = 0;
+  for (const it of todo) {
+    k++;
+    b.textContent = `Coaching ball ${it.no} (${k} of ${todo.length})…`;
+    const c = await clips.get(it.clip.id); if (!c) continue;
+    const u = URL.createObjectURL(c.blob);
+    try {
+      const bs = ballsOf(c), t = it.i === null ? 0 : bs[it.i].t;
+      const v = verdictOf(await checkBall(u, t, c.mode));
+      if (it.i === null) c.coach = v; else { bs[it.i].coach = v; c.balls = bs; }
+      await clips.add(c);
+    } catch { URL.revokeObjectURL(u); toast(navigator.onLine ? "The coach couldn't start on this phone." : 'The first time, the coach needs internet to download.', 3500); break; }
+    URL.revokeObjectURL(u);
+  }
+  renderReview();
+});
+$('#rvSave').addEventListener('click', async () => {
+  if (!rv) return;
+  const b = $('#rvSave');
+  const keep = rv.items.filter((it) => !rv.skip.has(it.key) && it.i !== null);
+  const drop = rv.items.filter((it) => rv.skip.has(it.key) && it.i === null);
+  if (drop.length && !(await confirm(`Delete ${drop.length} ball${drop.length > 1 ? 's' : ''}?`, 'The unticked saved balls will be removed from this phone.', 'Delete'))) return;
+  for (const it of drop) await clips.remove(it.clip.id);
+  if (keep.length && !canCut()) return toast("This phone can't cut out single balls, so the whole session stays saved.", 4000), renderReview();
+  b.disabled = true;
+  let saved = 0, failed = 0;
+  for (const it of keep) {
+    b.textContent = `Saving ball ${it.no}… (${saved + failed + 1} of ${keep.length})`;
+    const part = await clips.get(it.clip.id), ball = ballsOf(part)[it.i];
+    const u = URL.createObjectURL(part.blob);
+    try {
+      const end = Math.min(part.duration || ball.t + BALL_LEN, ball.t + BALL_LEN);
+      const blob = await cutClip(u, ball.t, end);
+      const at = (part.started || part.created - part.duration * 1000) + ball.t * 1000;
+      await clips.add({ id: `${Math.round(at)}-${it.no}`, created: Math.round(at), kind: 'ball', no: it.no, session: rv.id, mode: part.mode, zoom: part.zoom,
+        duration: end - ball.t, blob, type: blob.type, thumb: ball.thumb || part.thumb, coach: ball.coach || null });
+      saved++;
+    } catch { failed++; }
+    URL.revokeObjectURL(u);
+  }
+  b.disabled = false;
+  if (failed) { toast(`${failed} ball${failed > 1 ? 's' : ''} couldn't be saved, so the long recording is kept.`, 4500); }
+  else if (rv.parts.length) {
+    const mb = Math.round(rv.parts.reduce((n, c) => n + (c.blob?.size || 0), 0) / 1e6);
+    const del = await confirm('Delete the long recording?', `Your ${saved} ball${saved === 1 ? '' : 's'} ${saved === 1 ? 'is' : 'are'} saved on their own. The long recording takes ${mb} MB. Keep it only if you think the app missed a ball.`, 'Delete it');
+    for (const c of rv.parts) { if (del) await clips.remove(c.id); else { c.reviewed = true; await clips.add(c); } }
+    toast(`${saved} ball${saved === 1 ? '' : 's'} saved`, 2000);
+  }
+  const [last] = await clips.all(); setLastThumb(last?.thumb || '');
+  renderReview();
+});
 const fmtT = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 function syncScrub() {
   const full = isFinite(pv.duration) ? pv.duration : playing?.duration || 0;
