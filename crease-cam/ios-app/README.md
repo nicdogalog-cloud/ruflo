@@ -9,7 +9,7 @@ The web app stays the one place where the app is changed. This folder only wraps
 3. Push. The cloud Mac (`.github/workflows/ios-build.yml`, lives at `.github/workflows/ios-build.yml`) checks it builds.
 
 ## What is iPhone-only (`native/`)
-- `native.js`: hides Pro (1.0 is free), keeps the screen awake while filming (KeepAwake plugin), turns off the web offline cache, swaps Safari wording.
+- `native.js`: hides Pro (1.0 is free), keeps the screen awake while filming (KeepAwake plugin), sends Save/Send through the iPhone share sheet (Share + Filesystem plugins), turns off the web offline cache, swaps Safari wording.
 - `native.css`: hides Pro buttons and the "Add to Home Screen" sheet.
 - `fonts.css` + `fonts/`: fonts packed into the app, so it makes no internet requests ("Data Not Collected").
 - Coach tips: the MediaPipe body checker (npm `@mediapipe/tasks-vision`, pinned) and the pose model (`assets/mediapipe/`, checksum-checked) are packed into the app, so nothing is downloaded. Both Apache 2.0; licence and NOTICE ship in `mediapipe/`.
