@@ -9,12 +9,16 @@ const app = $('#app');
 // Website preview: no real camera, demo clips instead. Set to false for the real app.
 const DEMO = false;
 const cam = DEMO ? new DemoCamera($('#demoFeed')) : new Camera($('#preview'));
-const spotter = DEMO ? null : new BallSpotter($('#preview'));
+const spotter = DEMO ? null : new BallSpotter($('#preview'), () => cam.snapshot());
 const DEMO_CLIP = { bat: { src: 'demo/bat-1.mp4', thumb: 'demo/hero-batter-nets-thumb.jpg', duration: 4 },
   bowl: { src: 'demo/bowl-1.mp4', thumb: 'demo/nets-empty-lane-thumb.jpg', duration: 4 } };
 let state = settings.get();
 let current = 'film';
 let filter = 'all';
+// Each spotted ball is a 4-second clip: from the last strides to the shot.
+// The whole recording is always kept too, so a missed ball is never lost.
+const BALL_LEN = 4;
+const ballsOf = (c) => (c.balls || []).map((b) => (typeof b === 'number' ? { t: b } : b));
 
 /* ---------------- guide card ---------------- */
 const MODES = {
@@ -270,6 +274,7 @@ function dayLabel(ts) {
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 async function renderClips() {
+  if (filter === 'balls') return renderBallList();
   const list = (await clips.all()).filter((c) => filter === 'all' || c.mode === filter);
   const box = $('#clipList');
   box.innerHTML = '';
@@ -288,6 +293,35 @@ async function renderClips() {
       b.innerHTML = `${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">${(c.mode === 'bat' ? 'BAT' : 'BOWL') + (c.imported ? ' · PHOTOS' : ` ${c.zoom || ZOOM[c.mode]}x`)}</span><span class="clip-info"><span>${time}</span><span>${c.balls && c.balls.length ? `${c.balls.length} ball${c.balls.length > 1 ? 's' : ''} · ` : ''}${fmtDur(c.duration)}</span></span>`;
       b.addEventListener('click', () => openPlayer(c));
       grid.append(b);
+    });
+    sec.append(grid);
+    box.append(sec);
+  }
+}
+// Every ball from every session, newest session first.
+async function renderBallList() {
+  const list = (await clips.all()).filter((c) => ballsOf(c).length);
+  const box = $('#clipList');
+  box.innerHTML = '';
+  $('#clipsEmpty').hidden = true;
+  if (!list.length) {
+    box.innerHTML = '<p class="balls-empty">No balls spotted yet. Film a few balls from behind the bowler and each one shows up here as its own short clip.</p>';
+    return;
+  }
+  for (const c of list) {
+    const bs = ballsOf(c);
+    const when = `${dayLabel(c.created)}, ${new Date(c.created).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+    const sec = document.createElement('div');
+    sec.innerHTML = `<p class="day-label">${when} · ${MODES[c.mode].name} · ${bs.length} ball${bs.length > 1 ? 's' : ''}</p>`;
+    const grid = document.createElement('div');
+    grid.className = 'clip-grid';
+    bs.forEach((b, i) => {
+      const t = document.createElement('button');
+      t.className = 'clip';
+      t.dataset.ballTile = i;
+      t.innerHTML = `${b.thumb || c.thumb ? `<img src="${b.thumb || c.thumb}" alt="">` : ''}<span class="clip-tag ${c.mode}">BALL ${i + 1}</span><span class="clip-info"><span>${MODES[c.mode].name}</span><span>0:0${BALL_LEN}</span></span>`;
+      t.addEventListener('click', () => openPlayer(c, i));
+      grid.append(t);
     });
     sec.append(grid);
     box.append(sec);
@@ -338,8 +372,8 @@ $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
 
 /* ---------------- player ---------------- */
 const pv = $('#pVideo');
-let playing = null, url = '';
-function openPlayer(c) {
+let playing = null, url = '', seg = null;
+function openPlayer(c, ball = null) {
   playing = c;
   url && URL.revokeObjectURL(url);
   url = c.blob ? URL.createObjectURL(c.blob) : '';
@@ -347,32 +381,59 @@ function openPlayer(c) {
   $('#pTitle').textContent = MODES[c.mode].name + (c.imported ? ' · from Photos' : ` · ${c.zoom || ZOOM[c.mode]}x`);
   $('#pDate').textContent = new Date(c.created).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   $$('[data-rate]').forEach((b) => b.classList.toggle('is-on', b.dataset.rate === '1'));
+  seg = null;
+  pv.addEventListener('loadedmetadata', () => setBall(ball), { once: true });
   renderBalls(c);
   $('#player').hidden = false;
   if (cam.on && !app.classList.contains('recording')) cam.stop(), showIdle();
 }
-// Ball buttons: jump straight to each ball the app spotted while filming.
-function renderBalls(c) {
-  const box = $('#pBalls'), list = c.balls || [];
-  box.hidden = !list.length;
-  box.innerHTML = list.length
-    ? `<span class="balls-label">Balls</span>` + list.map((t, i) => `<button class="ball-btn" data-ball="${t}">${i + 1}</button>`).join('')
-    : '';
+// Ball buttons: each ball plays as its own 4-second clip. "Whole clip" shows
+// everything you filmed. You can mark a ball the app missed, or remove a wrong one.
+function setBall(i) {
+  const bs = ballsOf(playing);
+  const d = isFinite(pv.duration) ? pv.duration : playing.duration || 0;
+  if (i == null || !bs[i]) seg = null;
+  else { const s = Math.min(bs[i].t, Math.max(0, d - 0.5)); seg = { i, start: s, end: Math.min(d || s + BALL_LEN, s + BALL_LEN) }; }
+  pv.pause();
+  if (seg) pv.currentTime = seg.start;
+  $('#pTitle').textContent = seg ? `Ball ${i + 1} of ${bs.length} · ${MODES[playing.mode].name}`
+    : MODES[playing.mode].name + (playing.imported ? ' · from Photos' : ` · ${playing.zoom || ZOOM[playing.mode]}x`);
+  renderBalls(playing);
+  syncScrub();
 }
-$('#pBalls').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-ball]');
-  if (!b) return;
-  pv.pause(); pv.currentTime = +b.dataset.ball; syncScrub();
-  $$('.ball-btn').forEach((x) => x.classList.toggle('is-on', x === b));
+function renderBalls(c) {
+  const box = $('#pBalls'), list = ballsOf(c);
+  box.hidden = false;
+  box.innerHTML = (list.length ? `<span class="balls-label">Balls</span>` + list.map((b, i) => `<button class="ball-btn${seg && seg.i === i ? ' is-on' : ''}" data-ball="${i}">${i + 1}</button>`).join('')
+    + `<button class="ball-btn ball-all${seg ? '' : ' is-on'}" data-ball="all">Whole clip</button>` : '')
+    + (c.blob || c.src ? (seg ? '<button class="ball-edit" data-ball-edit="remove">Not a ball</button>' : '<button class="ball-edit" data-ball-edit="add">+ Mark a ball here</button>') : '');
+}
+$('#pBalls').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ball]'), ed = e.target.closest('[data-ball-edit]');
+  if (b) return setBall(b.dataset.ball === 'all' ? null : +b.dataset.ball);
+  if (!ed || !playing) return;
+  const bs = ballsOf(playing);
+  if (ed.dataset.ballEdit === 'add') {
+    const t = Math.max(0, pv.currentTime - 1);
+    if (bs.some((x) => Math.abs(x.t - t) < 1.5)) return toast('There is already a ball here.');
+    bs.push({ t, thumb: '' }); bs.sort((x, y) => x.t - y.t);
+    playing.balls = bs; await clips.add(playing);
+    toast('Ball added. It starts 1 second before where you were.', 2200);
+    setBall(bs.findIndex((x) => x.t === t));
+  } else if (seg) {
+    bs.splice(seg.i, 1); playing.balls = bs; await clips.add(playing);
+    toast('Removed. The whole clip is still saved.', 2000);
+    setBall(null);
+  }
 });
 // Coach tips (test): checks the chosen ball, or the bit of clip you are on.
 $('#coachBtn').addEventListener('click', async () => {
   if (!playing) return;
   pv.pause();
-  const on = $('.ball-btn.is-on'), t = on ? +on.dataset.ball : Math.max(0, pv.currentTime - 0.5);
+  const t = seg ? seg.start : Math.max(0, pv.currentTime - 0.5);
   const show = (id, txt) => { const el = $(id); el.hidden = txt == null; if (txt != null) el.textContent = txt; };
   $('#coachTitle').className = 'sheet-title';
-  show('#coachTitle', on ? `Ball ${on.textContent}` : 'This bit of the clip');
+  show('#coachTitle', seg ? `Ball ${seg.i + 1}` : 'This bit of the clip');
   ['#coachNum', '#coachText', '#coachDrill'].forEach((id) => show(id, null)); $('#coachPic').hidden = true;
   show('#coachStep', 'Getting the coach ready…');
   openSheet('coachSheet');
@@ -394,22 +455,35 @@ function closePlayer() {
 }
 const fmtT = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 function syncScrub() {
-  const d = isFinite(pv.duration) ? pv.duration : playing?.duration || 0;
-  const p = d ? (pv.currentTime / d) * 100 : 0;
+  const full = isFinite(pv.duration) ? pv.duration : playing?.duration || 0;
+  const a = seg ? seg.start : 0, d = seg ? seg.end - seg.start : full;
+  const cur = Math.min(d, Math.max(0, (pv.currentTime || 0) - a));
+  const p = d ? Math.min(100, (cur / d) * 100) : 0;
   $('#pScrub').value = p * 10;
   $('#pScrub').style.setProperty('--p', p + '%');
-  $('#pCur').textContent = fmtT(pv.currentTime || 0);
+  $('#pCur').textContent = fmtT(cur);
   $('#pDur').textContent = fmtT(d);
 }
+// A ball clip stops at its end; press play again to watch it from the start.
+let segTimer = 0;
+const segCheck = () => { if (seg && pv.currentTime >= seg.end - 0.02) { pv.pause(); pv.currentTime = seg.end; syncScrub(); } };
+pv.addEventListener('timeupdate', segCheck);
+pv.addEventListener('play', () => { clearInterval(segTimer); segTimer = setInterval(segCheck, 30); });
+pv.addEventListener('pause', () => clearInterval(segTimer));
 pv.addEventListener('timeupdate', syncScrub);
 pv.addEventListener('loadedmetadata', syncScrub);
 pv.addEventListener('play', () => $('#player').classList.add('playing'));
 pv.addEventListener('pause', () => $('#player').classList.remove('playing'));
 pv.addEventListener('error', () => { if (playing) toast("This clip can't be opened. It may have been deleted from your phone."); });
-$('#pPlay').addEventListener('click', () => (pv.paused ? pv.play() : pv.pause()));
+$('#pPlay').addEventListener('click', () => {
+  if (!pv.paused) return pv.pause();
+  if (seg && (pv.currentTime >= seg.end - 0.05 || pv.currentTime < seg.start)) pv.currentTime = seg.start;
+  pv.play();
+});
 $('#pScrub').addEventListener('input', (e) => {
-  const d = isFinite(pv.duration) ? pv.duration : playing?.duration || 0;
-  pv.pause(); pv.currentTime = (e.target.value / 1000) * d; syncScrub();
+  const full = isFinite(pv.duration) ? pv.duration : playing?.duration || 0;
+  const a = seg ? seg.start : 0, d = seg ? seg.end - seg.start : full;
+  pv.pause(); pv.currentTime = a + (e.target.value / 1000) * d; syncScrub();
 });
 $('#stepBack').addEventListener('click', () => { pv.pause(); pv.currentTime = Math.max(0, pv.currentTime - 1 / 30); });
 $('#stepFwd').addEventListener('click', () => { pv.pause(); pv.currentTime = pv.currentTime + 1 / 30; });
@@ -432,7 +506,10 @@ $('#saveClip').addEventListener('click', async () => {
 });
 $('#deleteClip').addEventListener('click', async () => {
   if (!playing) return;
-  if (!(await confirm('Delete this clip?', 'It will be removed from this phone.', 'Delete'))) return;
+  const n = ballsOf(playing).length;
+  const ask = seg ? ['Delete the whole recording?', `This deletes all ${n} ball${n > 1 ? 's' : ''} from this session. To drop just this ball, tap Not a ball.`]
+    : ['Delete this clip?', n ? `All ${n} ball${n > 1 ? 's' : ''} in it go too. It will be removed from this phone.` : 'It will be removed from this phone.'];
+  if (!(await confirm(ask[0], ask[1], 'Delete'))) return;
   await clips.remove(playing.id);
   closePlayer();
   const [c] = await clips.all();
