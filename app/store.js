@@ -32,6 +32,13 @@ export const clips = {
     return list.sort((a, b) => b.created - a.created);
   },
   get: (id) => tx('readonly', (s) => s.get(id)),
+  // Read and change one clip in a single step, so two jobs can't undo each other.
+  // fn gets the stored clip (or nothing if it's gone) and returns the new one.
+  update: (id, fn) => tx('readwrite', (s) => {
+    const r = s.get(id);
+    r.onsuccess = () => { if (r.result) { const next = fn(r.result); if (next) s.put(next); } };
+    return null;
+  }),
   remove: (id) => tx('readwrite', (s) => s.delete(id)),
   clear: () => tx('readwrite', (s) => s.clear()),
 };

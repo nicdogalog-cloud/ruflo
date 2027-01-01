@@ -22,10 +22,19 @@ export class BallSpotter {
     this.lo = 2; this.noise = null; this.burst = null; this.spike = 0;   // movement level (0-255) that counts as "something moving"
   }
 
-  start() {
+  // start() = new session. start(true) = same session going on into the next
+  // part: keep the learned picture noise and the last ball's time (so GAP_MS
+  // still applies), and count the time as already calm so a ball in the first
+  // second of the new part is not missed.
+  start(carry = false) {
     this.stop();
     this.marks = []; this.prev = null; this.t0 = performance.now();
-    this.quietSince = this.t0; this.lastBall = -1e9; this.burst = null; this.spike = 0;
+    this.burst = null; this.spike = 0;
+    if (carry) {
+      this.quietSince = this.t0 - QUIET_MS;
+    } else {
+      this.quietSince = this.t0; this.lastBall = -1e9;
+    }
     this.timer = setInterval(() => this.tick(), EVERY);
   }
 

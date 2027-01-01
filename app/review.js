@@ -22,7 +22,7 @@ export async function sessionItems(clips, id) {
   const items = [];
   for (const c of all) {
     if (c.kind === 'ball') items.push({ key: c.id, clip: c, i: null, at: c.created, thumb: c.thumb, coach: c.coach || null });
-    else if (!c.reviewed) ballsOf(c).forEach((b, i) => items.push({ key: `${c.id}:${i}`, clip: c, i, at: (c.started || c.created - c.duration * 1000) + b.t * 1000, thumb: b.thumb || c.thumb, coach: b.coach || null }));
+    else if (!c.reviewed) ballsOf(c).forEach((b, i) => !b.savedId && items.push({ key: `${c.id}@${b.t.toFixed(2)}`, clip: c, i, t: b.t, at: (c.started || c.created - c.duration * 1000) + b.t * 1000, thumb: b.thumb || c.thumb, coach: b.coach || null }));
   }
   items.sort((a, b) => a.at - b.at);
   items.forEach((it, n) => (it.no = it.i === null && it.clip.no ? it.clip.no : n + 1));

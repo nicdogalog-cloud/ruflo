@@ -305,3 +305,6 @@ svg { display: block; }
 .rv-working { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--off); }
 .rv-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--yellow); animation: spin 0.8s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* no zoom changes while filming: the recording would not follow */
+.recording #zoomRow{pointer-events:none;opacity:.5}

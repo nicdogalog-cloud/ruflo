@@ -21,6 +21,7 @@ export async function cutClip(src, start, end) {
   // iPhones only decode a video that is on the page, so park it out of sight.
   v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
   document.body.append(v);
+  let alive = true, rec = null;
   try {
     v.src = src;
     await once(v, 'loadeddata');
@@ -29,9 +30,10 @@ export async function cutClip(src, start, end) {
     c.width = Math.round((v.videoWidth * k) / 2) * 2; c.height = Math.round((v.videoHeight * k) / 2) * 2;
     const g = c.getContext('2d');
     const seeked = once(v, 'seeked'); v.currentTime = start; await seeked;
-    const draw = () => g.drawImage(v, 0, 0, c.width, c.height);
+    let frames = 0;
+    const draw = () => { g.drawImage(v, 0, 0, c.width, c.height); frames++; };
     draw();
-    const rec = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 8_000_000 });
+    rec = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 8_000_000 });
     const chunks = [];
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const stopped = new Promise((res) => (rec.onstop = res));
@@ -39,6 +41,7 @@ export async function cutClip(src, start, end) {
     let raf = 0;
     const done = new Promise((res) => {
       const tick = () => {
+        if (!alive) return res();
         draw();
         if (v.currentTime >= end - 0.01 || v.ended) return res();
         raf = v.requestVideoFrameCallback ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
@@ -52,8 +55,13 @@ export async function cutClip(src, start, end) {
     rec.stop(); await stopped;
     const blob = new Blob(chunks, { type: (rec.mimeType || type).split(';')[0] });
     if (blob.size < 1000) throw new Error('empty');
+    // A stalled replay (iOS never played the hidden video) gives a frozen clip: refuse it.
+    const reached = v.ended || v.currentTime >= end - 0.3;
+    if (!reached || frames < (end - start) * 10) throw new Error('stalled');
     return blob;
   } finally {
+    alive = false;
+    try { if (rec && rec.state !== 'inactive') rec.stop(); } catch {}
     v.pause(); v.removeAttribute('src'); v.load(); v.remove();
   }
 }

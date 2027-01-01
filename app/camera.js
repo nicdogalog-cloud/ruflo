@@ -15,6 +15,13 @@ export class Camera {
     this.chunks = [];
     this.raf = 0;
     this.wake = null;     // screen wake lock, so the phone doesn't lock mid-session
+    this.onUnexpectedStop = null; // called once if recording stops without stopRecording()
+    this.stopAsked = false;
+    this.unexpectedFired = false;
+    this.recDone = null;
+    this.finishRec = null;
+    this.makeBlob = null;
+    this.trackHook = null;
   }
 
   // Keep the screen on while the camera is open. A locked phone stops filming.
@@ -27,6 +34,9 @@ export class Camera {
   }
 
   get on() { return !!this.stream; }
+
+  // True while the camera is actually delivering pictures.
+  get live() { return !!(this.stream && this.track && this.track.readyState === 'live'); }
 
   // Highest zoom offered: the phone's own limit, or 4x when the app has to crop.
   get maxZoom() { return this.hwZoom ? Math.max(1, this.hwZoom.max) : 4; }
@@ -93,24 +103,73 @@ export class Camera {
   startRecording() {
     const type = this.pickType();
     const src = this.recordStream();
-    this.chunks = [];
-    this.rec = new MediaRecorder(src, type ? { mimeType: type, videoBitsPerSecond: 8_000_000 } : undefined);
-    this.rec.ondataavailable = (e) => e.data && e.data.size && this.chunks.push(e.data);
-    this.rec.start(1000);
+    const chunks = [];
+    this.chunks = chunks;
+    let rec;
+    try {
+      rec = new MediaRecorder(src, type ? { mimeType: type, videoBitsPerSecond: 5_000_000 } : undefined);
+    } catch (e) {
+      cancelAnimationFrame(this.raf); this.raf = 0;
+      throw e;
+    }
+    this.rec = rec;
+    this.stopAsked = false;
+    this.unexpectedFired = false;
+    const makeBlob = () => new Blob(chunks, { type: rec.mimeType || type || 'video/mp4' });
+    // Settles once, whether we asked for the stop or iOS stopped it (call, Siri, track ended).
+    let settle;
+    this.recDone = new Promise((res) => { settle = res; });
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      cancelAnimationFrame(this.raf); this.raf = 0;
+      this.unhookTrack();
+      settle(makeBlob());
+      if (!this.stopAsked) this.fireUnexpected();
+    };
+    this.finishRec = finish;
+    this.makeBlob = makeBlob;
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = finish;
+    rec.onerror = finish;
+    // Camera track ended (e.g. camera taken by another app) while recording.
+    this.unhookTrack();
+    const track = this.track;
+    if (track) {
+      const onEnded = () => { if (this.rec === rec && !this.stopAsked) this.fireUnexpected(); };
+      track.addEventListener('ended', onEnded);
+      this.trackHook = () => track.removeEventListener('ended', onEnded);
+    }
+    rec.start(1000);
+  }
+
+  unhookTrack() {
+    if (this.trackHook) { try { this.trackHook(); } catch {} this.trackHook = null; }
+  }
+
+  fireUnexpected() {
+    if (this.unexpectedFired) return;
+    this.unexpectedFired = true;
+    try { this.onUnexpectedStop?.(); } catch {}
   }
 
   stopRecording() {
-    return new Promise((res) => {
-      if (!this.rec) return res(null);
-      const rec = this.rec;
-      rec.onstop = () => {
-        cancelAnimationFrame(this.raf);
-        const blob = new Blob(this.chunks, { type: rec.mimeType || 'video/mp4' });
-        this.rec = null; this.chunks = [];
-        res(blob);
-      };
-      rec.stop();
-    });
+    const rec = this.rec;
+    if (!rec) return Promise.resolve(null);
+    this.stopAsked = true;
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    const done = this.recDone;
+    const finish = this.finishRec;
+    const clear = (blob) => {
+      if (this.rec === rec) { this.rec = null; this.chunks = []; this.recDone = null; this.finishRec = null; this.makeBlob = null; }
+      return blob;
+    };
+    if (rec.state === 'inactive') { finish(); return done.then(clear); }
+    try { rec.stop(); } catch { finish(); }
+    // If onstop never comes, keep whatever chunks we have after 4 s.
+    const timer = setTimeout(finish, 4000);
+    return done.then((blob) => { clearTimeout(timer); return clear(blob); });
   }
 
   snapshot() {
@@ -129,7 +188,8 @@ export class Camera {
 // Demo camera for the website preview: shows a nets photo instead of the
 // live camera, and "records" by saving a ready-made demo clip.
 export class DemoCamera {
-  constructor(img) { this.img = img; this.on = false; this.z = 1; this.video = { play: () => Promise.resolve() }; }
+  constructor(img) { this.img = img; this.on = false; this.z = 1; this.video = { play: () => Promise.resolve() }; this.onUnexpectedStop = null; }
+  get live() { return this.on; }
   async start() { this.on = true; this.img.hidden = false; this.setZoom(this.z); }
   stop() { this.on = false; this.img.hidden = true; }
   async setZoom(z) { this.z = z; this.img.src = z > 1 ? 'demo/vf-bat.jpg' : 'demo/vf-bowl.jpg'; }

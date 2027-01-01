@@ -1,7 +1,7 @@
 import { clips, settings } from './store.js';
 import { Camera, DemoCamera, ZOOM } from './camera.js';
 import { BallSpotter } from './balls.js';
-import { checkBall, drawResult } from './coach.js';
+import { checkBall, drawResult, closeChecker, prefetchCoach } from './coach.js';
 import { canCut, cutClip } from './clipcut.js';
 import { sessOf, ballsOf, verdictOf, sessionItems, summary, tileHTML } from './review.js';
 
@@ -175,7 +175,9 @@ async function startCamera() {
     await cam.setZoom(z);
     renderZoom();
     $('#vfIdle').hidden = true; $('#vfError').hidden = true;
-    if (!DEMO && !navigator.wakeLock && !sessionStorage.getItem('cc.lockTip')) {
+    // Keep-awake doesn't work in home-screen apps before iOS 18.4, so show the tip there too.
+    const ios = /OS (\d+)_(\d+)/.exec(navigator.userAgent), oldIOS = ios && (+ios[1] < 18 || (+ios[1] === 18 && +ios[2] < 4));
+    if (!DEMO && (!navigator.wakeLock || (oldIOS && navigator.standalone)) && !sessionStorage.getItem('cc.lockTip')) {
       sessionStorage.setItem('cc.lockTip', '1');
       toast('Tip: in Settings › Display & Brightness, set Auto-Lock to Never while you film, so the screen stays on.', 6000);
     }
@@ -195,12 +197,13 @@ $('#retryCam').addEventListener('click', startCamera);
 let recStart = 0, recTimer = 0, recSnap = '', rolling = false, recZoom = 1;
 // Long sessions are saved as 5-minute clips. This keeps each clip small enough
 // for the phone's memory and makes a ball easier to find later.
-const CLIP_MAX = 300;
+const CLIP_MAX = 180;
 async function toggleRecord() {
   if (state.family === 'pending') return toast('A parent or guardian needs to finish setup before filming.');
   if (!cam.on) { await startCamera(); if (!cam.on) return; }
   if (!app.classList.contains('recording')) {
     try { cam.startRecording(); } catch { return toast("This phone can't record here yet. Try Safari's latest version."); }
+    cam.onUnexpectedStop = () => { if (app.classList.contains('recording') && !rolling) finishRecording(true); };
     ballCount = 0; sessionId = String(Date.now()); spotter?.start();
     recStart = Date.now(); recZoom = zoomFor(state.mode);
     app.classList.add('recording', 'recording-lock');
@@ -233,13 +236,19 @@ async function rollClip() {
   const balls = spotter ? spotter.stop() : [];
   const blob = await cam.stopRecording();
   let goingOn = true;
-  try { cam.startRecording(); spotter?.start(); } catch { goingOn = false; }
+  try { cam.startRecording(); spotter?.start(true); } catch { goingOn = false; }
   recStart = Date.now(); $('#recTime').textContent = '00:00';
   if (blob && blob.size) { const r = await saveBlob(blob, thumb, duration, mode, { balls }); if (r && goingOn) toast('5 minutes saved. Still filming.', 2200); }
   rolling = false;
   if (!goingOn) { clearInterval(recTimer); app.classList.remove('recording', 'recording-lock'); $('#recPill').hidden = true; }
 }
+let finishing = false;
 async function finishRecording(interrupted = false) {
+  if (finishing) return;
+  finishing = true;
+  try { await endSession(interrupted); } finally { finishing = false; }
+}
+async function endSession(interrupted) {
   clearInterval(recTimer);
   while (rolling) await new Promise((r) => setTimeout(r, 50));
   const thumb = recSnap || cam.snapshot();
@@ -262,7 +271,11 @@ $('#recBtn').addEventListener('click', toggleRecord);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && app.classList.contains('recording')) finishRecording(true);
   // The phone drops the keep-awake lock when you leave; ask again on return.
-  if (!document.hidden && cam.on) cam.keepAwake?.();
+  if (!document.hidden && cam.on) {
+    // After being away the camera is often switched off by the phone: start again cleanly.
+    if (!app.classList.contains('recording') && cam.live === false) { cam.stop(); showIdle(); }
+    else cam.keepAwake?.();
+  }
 });
 
 function setLastThumb(src) {
@@ -371,7 +384,7 @@ $('#importFile').addEventListener('change', async (e) => {
   if (!f.type.startsWith('video/')) return toast('Please pick a video.');
   toast('Adding your video…', 1500);
   const { duration, thumb } = await probeVideo(f);
-  const mode = filter === 'all' ? state.mode : filter;
+  const mode = filter === 'bat' || filter === 'bowl' ? filter : state.mode;
   const r = await saveBlob(f, thumb, duration, mode, { imported: true, zoom: null });
   if (r) { toast('Added to Clips', 1800); renderClips(); }
 });
@@ -429,11 +442,14 @@ $('#pBalls').addEventListener('click', async (e) => {
     const t = Math.max(0, pv.currentTime - 1);
     if (bs.some((x) => Math.abs(x.t - t) < 1.5)) return toast('There is already a ball here.');
     bs.push({ t, thumb: '' }); bs.sort((x, y) => x.t - y.t);
-    playing.balls = bs; await clips.add(playing);
+    playing.balls = bs;
+    await clips.update(playing.id, (c) => { const cur = ballsOf(c); if (!cur.some((x) => Math.abs(x.t - t) < 1.5)) { cur.push({ t, thumb: '' }); cur.sort((x, y) => x.t - y.t); } c.balls = cur; return c; });
     toast('Ball added. It starts 1 second before where you were.', 2200);
     setBall(bs.findIndex((x) => x.t === t));
   } else if (seg) {
-    bs.splice(seg.i, 1); playing.balls = bs; await clips.add(playing);
+    const gone = bs[seg.i].t;
+    bs.splice(seg.i, 1); playing.balls = bs;
+    await clips.update(playing.id, (c) => { c.balls = ballsOf(c).filter((x) => Math.abs(x.t - gone) > 0.01); return c; });
     toast('Removed. The whole clip is still saved.', 2000);
     setBall(null);
   }
@@ -454,8 +470,9 @@ $('#coachBtn').addEventListener('click', async () => {
     const r = await checkBall(url || c.src, t, c.mode, (m) => show('#coachStep', m));
     show('#coachStep', null);
     // Keep the result with the ball, for the session report.
-    if (c.kind === 'ball') { c.coach = verdictOf(r); clips.add(c); }
-    else if (i != null) { const bs = ballsOf(c); if (bs[i]) { bs[i].coach = verdictOf(r); c.balls = bs; clips.add(c); } }
+    const v = verdictOf(r);
+    if (c.kind === 'ball') { c.coach = v; clips.update(c.id, (x) => { x.coach = v; return x; }); }
+    else if (i != null) { const bs = ballsOf(c), bt = bs[i]?.t; if (bs[i]) { bs[i].coach = v; c.balls = bs; clips.update(c.id, (x) => { const cur = ballsOf(x), b = cur.find((y) => Math.abs(y.t - bt) < 0.01); if (b) b.coach = v; x.balls = cur; return x; }); } }
     show('#coachTitle', r.title);
     $('#coachTitle').classList.toggle('is-good', r.ok && r.good && !r.mid);
     $('#coachTitle').classList.toggle('is-work', r.ok && !r.good);
@@ -476,6 +493,7 @@ $('#coachBtn').addEventListener('click', async () => {
 });
 function closePlayer() {
   pv.pause(); $('#player').hidden = true;
+  pv.removeAttribute('src'); pv.load(); if (url) { URL.revokeObjectURL(url); url = ''; }
   if (!$('#review').hidden) renderReview();
   else if (current === 'clips') renderClips();
 }
@@ -485,6 +503,7 @@ function closePlayer() {
 let rv = null;
 async function openReview(id, auto = false) {
   if (!id) return;
+  stopCoach();
   rv = { id, skip: new Set(), msg: '' };
   if (cam.on && !app.classList.contains('recording')) cam.stop(), showIdle();
   $('#review').hidden = false;
@@ -492,9 +511,12 @@ async function openReview(id, auto = false) {
   // Straight after a session the coach starts by itself, ball by ball.
   if (auto) coachSession();
 }
+let rvDraw = 0;
 async function renderReview() {
   if (!rv) return;
+  const me = rv, n0 = ++rvDraw;
   const s = await sessionItems(clips, rv.id);
+  if (rv !== me || n0 !== rvDraw) return;   // a newer draw, or the page was closed
   rv.items = s.items; rv.parts = s.parts.filter((c) => !c.reviewed); rv.mode = s.mode;
   $('#rvTitle').textContent = `${MODES[s.mode].name} session`;
   $('#rvDate').textContent = isFinite(s.when) ? new Date(s.when).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
@@ -525,53 +547,81 @@ async function renderReview() {
   $('#rvSave').hidden = rv.parts.length ? !keep : !drop;
   $('#rvSave').textContent = rv.parts.length ? `Save ${keep} ball${keep === 1 ? '' : 's'}` : `Delete ${drop} unticked ball${drop > 1 ? 's' : ''}`;
 }
-$('#closeReview').addEventListener('click', () => { $('#review').hidden = true; rv = null; if (current === 'clips') renderClips(); });
+$('#closeReview').addEventListener('click', () => { if (saving) return toast('Saving your balls… one moment.'); stopCoach(); $('#review').hidden = true; rv = null; if (current === 'clips') renderClips(); });
 $('#rvWhole').addEventListener('click', () => rv?.parts[0] && openPlayer(rv.parts[0]));
-let coaching = false;
+// The coach job: one at a time. stopCoach() asks it to stop after the current ball.
+let coachJob = null, saving = false;
+function stopCoach() { if (coachJob) coachJob.stop = true; }
 async function coachSession() {
-  if (!rv || coaching) return;
-  coaching = true;
-  const me = rv, todo = rv.items.filter((it) => !it.coach);
-  let k = 0;
-  for (const it of todo) {
-    if (rv !== me) break;           // left the session page
-    k++;
-    me.msg = `Coach is watching ball ${it.no} (${k} of ${todo.length})…`;
-    await renderReview();
-    const c = await clips.get(it.clip.id); if (!c) continue;
-    const u = URL.createObjectURL(c.blob);
-    try {
-      const bs = ballsOf(c), t = it.i === null ? 0 : bs[it.i].t;
-      const v = verdictOf(await checkBall(u, t, c.mode));
-      if (it.i === null) c.coach = v; else { bs[it.i].coach = v; c.balls = bs; }
-      await clips.add(c);
-    } catch { URL.revokeObjectURL(u); toast(navigator.onLine ? "The coach couldn't start on this phone." : 'The coach needs internet the first time. Try again with Wi-Fi or data.', 3500); break; }
-    URL.revokeObjectURL(u);
+  if (!rv || coachJob || saving) return;
+  const job = coachJob = { stop: false }, me = rv, todo = rv.items.filter((it) => !it.coach);
+  let k = 0, fails = 0, done = 0;
+  try {
+    for (const it of todo) {
+      if (job.stop || rv !== me) break;           // left the session page, or saving
+      k++;
+      me.msg = `Coach is watching ball ${it.no} (${k} of ${todo.length})…`;
+      await renderReview();
+      const c = await clips.get(it.clip.id); if (!c?.blob) continue;
+      const bt = it.i === null ? 0 : it.t;
+      const u = URL.createObjectURL(c.blob);
+      try {
+        const v = verdictOf(await checkBall(u, bt, c.mode));
+        // Write only this ball's result into the latest copy of the clip.
+        await clips.update(c.id, (x) => {
+          if (it.i === null) x.coach = v;
+          else { const cur = ballsOf(x), b = cur.find((y) => Math.abs(y.t - bt) < 0.01); if (!b) return null; b.coach = v; x.balls = cur; }
+          return x;
+        });
+        done++;
+      } catch {
+        fails++;
+        // If the very first balls fail, the coach itself can't load: stop and say why.
+        if (!done && fails >= 2) { toast(navigator.onLine ? "The coach couldn't start on this phone." : 'The coach needs internet the first time. Try again with Wi-Fi or data.', 3500); break; }
+        await clips.update(c.id, (x) => {
+          const v = { v: 'unsure', title: "Couldn't see clearly enough", number: '', drill: '', checks: [] };
+          if (it.i === null) x.coach = v; else { const cur = ballsOf(x), b = cur.find((y) => Math.abs(y.t - bt) < 0.01); if (!b) return null; b.coach = v; x.balls = cur; }
+          return x;
+        });
+      } finally { URL.revokeObjectURL(u); }
+    }
+  } finally {
+    me.msg = ''; coachJob = null;
+    closeChecker?.();
+    if (rv === me) renderReview();
   }
-  me.msg = ''; coaching = false;
-  if (rv === me) renderReview();
 }
 $('#rvSummary').addEventListener('click', (e) => { if (e.target.closest('#rvCoach')) coachSession(); });
 $('#rvSave').addEventListener('click', async () => {
-  if (!rv) return;
-  const b = $('#rvSave');
+  if (!rv || saving) return;
+  saving = true;
+  try { await saveSession(rv); } finally { saving = false; if (rv) renderReview(); }
+});
+async function saveSession(me) {
+  // Let the coach finish its current ball first, so it can't write over the save.
+  if (coachJob) { stopCoach(); me.msg = 'Finishing the coach…'; renderReview(); while (coachJob) await new Promise((r) => setTimeout(r, 100)); }
+  const rv = me, b = $('#rvSave');
   const keep = rv.items.filter((it) => !rv.skip.has(it.key) && it.i !== null);
   const drop = rv.items.filter((it) => rv.skip.has(it.key) && it.i === null);
   if (drop.length && !(await confirm(`Delete ${drop.length} ball${drop.length > 1 ? 's' : ''}?`, 'The unticked saved balls will be removed from this phone.', 'Delete'))) return;
   for (const it of drop) await clips.remove(it.clip.id);
-  if (keep.length && !canCut()) return toast("This phone can't cut out single balls, so the whole session stays saved.", 4000), renderReview();
+  if (keep.length && !canCut()) return toast("This phone can't cut out single balls, so the whole session stays saved.", 4000);
   b.disabled = true;
   let saved = 0, failed = 0;
   for (const it of keep) {
     b.textContent = `Saving ball ${it.no}… (${saved + failed + 1} of ${keep.length})`;
-    const part = await clips.get(it.clip.id), ball = ballsOf(part)[it.i];
+    const part = await clips.get(it.clip.id), ball = part && ballsOf(part).find((y) => Math.abs(y.t - it.t) < 0.01);
+    if (!ball || !part.blob) { failed++; continue; }
     const u = URL.createObjectURL(part.blob);
     try {
       const end = Math.min(part.duration || ball.t + BALL_LEN, ball.t + BALL_LEN);
       const blob = await cutClip(u, ball.t, end);
       const at = (part.started || part.created - part.duration * 1000) + ball.t * 1000;
-      await clips.add({ id: `${Math.round(at)}-${it.no}`, created: Math.round(at), kind: 'ball', no: it.no, session: rv.id, mode: part.mode, zoom: part.zoom,
+      const id = `${Math.round(at)}-${it.no}`;
+      await clips.add({ id, created: Math.round(at), kind: 'ball', no: it.no, session: rv.id, mode: part.mode, zoom: part.zoom,
         duration: end - ball.t, blob, type: blob.type, thumb: ball.thumb || part.thumb, coach: ball.coach || null });
+      // Mark it saved in the long recording, so it isn't shown twice or saved again.
+      await clips.update(part.id, (x) => { const cur = ballsOf(x), y = cur.find((z) => Math.abs(z.t - ball.t) < 0.01); if (y) y.savedId = id; x.balls = cur; return x; });
       saved++;
     } catch { failed++; }
     URL.revokeObjectURL(u);
@@ -581,12 +631,11 @@ $('#rvSave').addEventListener('click', async () => {
   else if (rv.parts.length) {
     const mb = Math.round(rv.parts.reduce((n, c) => n + (c.blob?.size || 0), 0) / 1e6);
     const del = await confirm('Delete the long recording?', `Your ${saved} ball${saved === 1 ? '' : 's'} ${saved === 1 ? 'is' : 'are'} saved on their own. The long recording takes ${mb} MB. Keep it only if you think the app missed a ball.`, 'Delete it');
-    for (const c of rv.parts) { if (del) await clips.remove(c.id); else { c.reviewed = true; await clips.add(c); } }
+    for (const c of rv.parts) { if (del) await clips.remove(c.id); else await clips.update(c.id, (x) => { x.reviewed = true; return x; }); }
     toast(`${saved} ball${saved === 1 ? '' : 's'} saved`, 2000);
   }
   const [last] = await clips.all(); setLastThumb(last?.thumb || '');
-  renderReview();
-});
+}
 const fmtT = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
 function syncScrub() {
   const full = isFinite(pv.duration) ? pv.duration : playing?.duration || 0;
@@ -733,3 +782,8 @@ async function seedDemo() {
 seedDemo().then(() => clips.all()).then(([c]) => setLastThumb(c?.thumb || '')).catch(() => {});
 if (!state.onboarded) startOnboarding(); else if (DEMO) startCamera();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Download the coach while there is signal, so it also works at nets with none.
+if (!DEMO && navigator.onLine && !localStorage.getItem('cc.coachReady')) {
+  setTimeout(async () => { try { if (await prefetchCoach()) localStorage.setItem('cc.coachReady', '1'); } catch {} }, 8000);
+}
