@@ -29,7 +29,9 @@ function loadChecker() {
 }
 
 // Free the body checker (it holds a lot of memory). It loads again when needed.
+let active = 0;   // checks running right now
 export async function closeChecker() {
+  if (active) return;   // another check is using it: leave it open
   const p = ready;
   ready = null;
   if (!p) return;
@@ -38,7 +40,8 @@ export async function closeChecker() {
 
 // Download the coach files while online, so the service worker keeps them for the nets.
 export async function prefetchCoach() {
-  const urls = [`${LIB}/vision_bundle.mjs`, `${LIB}/wasm/vision_wasm_internal.js`, `${LIB}/wasm/vision_wasm_internal.wasm`, MODEL];
+  // Older iPhones (iOS 16.0-16.3) load the no-SIMD files, so keep both.
+  const urls = [`${LIB}/vision_bundle.mjs`, `${LIB}/wasm/vision_wasm_internal.js`, `${LIB}/wasm/vision_wasm_internal.wasm`, `${LIB}/wasm/vision_wasm_nosimd_internal.js`, `${LIB}/wasm/vision_wasm_nosimd_internal.wasm`, MODEL];
   const ok = await Promise.all(urls.map((u) => fetch(u).then((r) => (r.ok ? r.arrayBuffer().then(() => true) : false)).catch(() => false)));
   return ok.every(Boolean);
 }
@@ -118,7 +121,11 @@ function pickPose(list, mode) {
 }
 
 // Look at one ball. t = where the ball starts in the clip (seconds).
-export async function checkBall(src, t, mode, onStep = () => {}) {
+export async function checkBall(...a) {
+  active++;
+  try { return await checkOne(...a); } finally { active--; }
+}
+async function checkOne(src, t, mode, onStep = () => {}) {
   onStep('Getting the coach ready…');
   const pl = await loadChecker();
   const v = await openVideo(src);

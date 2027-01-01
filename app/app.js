@@ -13,9 +13,9 @@ const DEMO = false;
 const cam = DEMO ? new DemoCamera($('#demoFeed')) : new Camera($('#preview'));
 const spotter = DEMO ? null : new BallSpotter($('#preview'), () => cam.snapshot());
 // While filming: flash a blue ring and "Ball 3" so you can see from your mark that it was picked up.
-let ballCount = 0;
+let ballCount = 0, lastBallAt = 0;
 if (spotter) spotter.onBall = () => {
-  ballCount++;
+  ballCount++; lastBallAt = Date.now();
   const f = $('#ballFlash');
   $('#ballFlashText').textContent = `Ball ${ballCount}`;
   f.classList.remove('is-on'); void f.offsetWidth; f.classList.add('is-on');
@@ -213,7 +213,8 @@ async function toggleRecord() {
       const s = Math.floor((Date.now() - recStart) / 1000);
       $('#recTime').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       if (s === 1) recSnap = cam.snapshot();
-      if (s >= CLIP_MAX && !rolling) rollClip();
+      // Start the next part between balls, not in the middle of one (at most 20 s late).
+      if (s >= CLIP_MAX && !rolling && (Date.now() - lastBallAt > 3500 || s >= CLIP_MAX + 20)) rollClip();
     }, 250);
     navigator.vibrate?.(15);
   } else {
@@ -238,8 +239,10 @@ async function rollClip() {
   let goingOn = true;
   try { cam.startRecording(); spotter?.start(true); } catch { goingOn = false; }
   recStart = Date.now(); $('#recTime').textContent = '00:00';
-  if (blob && blob.size) { const r = await saveBlob(blob, thumb, duration, mode, { balls }); if (r && goingOn) toast('5 minutes saved. Still filming.', 2200); }
+  if (blob && blob.size) { const r = await saveBlob(blob, thumb, duration, mode, { balls }); if (r && goingOn) toast('Saved. Still filming.', 2000); }
   rolling = false;
+  // If the phone stopped the camera while we were saving, end the session properly.
+  if (goingOn && app.classList.contains('recording') && cam.live === false) return finishRecording(true);
   if (!goingOn) { clearInterval(recTimer); app.classList.remove('recording', 'recording-lock'); $('#recPill').hidden = true; }
 }
 let finishing = false;
@@ -265,7 +268,8 @@ async function endSession(interrupted) {
   const r = await saveBlob(blob, thumb, (Date.now() - recStart) / 1000, state.mode, { balls });
   if (!r) return;
   if (interrupted) toast('Session stopped. What you filmed is saved.', 4000);
-  openReview(sessionId, true);
+  // If the app was closed mid-session, don't start the coach in the background.
+  openReview(sessionId, !interrupted);
 }
 $('#recBtn').addEventListener('click', toggleRecord);
 document.addEventListener('visibilitychange', () => {
@@ -331,7 +335,7 @@ async function renderSessions() {
   const groups = new Map();
   all.forEach((c) => { const k = sessOf(c); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); });
   const cards = [...groups.entries()].map(([id, cs]) => {
-    const balls = cs.reduce((n, c) => n + (c.kind === 'ball' ? 1 : c.reviewed ? 0 : ballsOf(c).length), 0);
+    const balls = cs.reduce((n, c) => n + (c.kind === 'ball' ? 1 : c.reviewed ? 0 : ballsOf(c).filter((b) => !b.savedId).length), 0);
     return { id, cs, balls, when: Math.min(...cs.map((c) => c.started || c.created)) };
   }).filter((g) => g.balls);
   if (!cards.length) {
@@ -397,8 +401,9 @@ $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
 /* ---------------- player ---------------- */
 const pv = $('#pVideo');
 let playing = null, url = '', seg = null;
-function openPlayer(c, ball = null) {
-  playing = c;
+let ballNo = null;   // the ball's number in the whole session, when opened from the review
+function openPlayer(c, ball = null, no = null) {
+  playing = c; ballNo = ball != null && no ? { i: ball, no } : null;
   url && URL.revokeObjectURL(url);
   url = c.blob ? URL.createObjectURL(c.blob) : '';
   pv.src = url || c.src; pv.playbackRate = 1; pv.load();
@@ -420,11 +425,13 @@ function setBall(i) {
   else { const s = Math.min(bs[i].t, Math.max(0, d - 0.5)); seg = { i, start: s, end: Math.min(d || s + BALL_LEN, s + BALL_LEN) }; }
   pv.pause();
   if (seg) pv.currentTime = seg.start;
-  $('#pTitle').textContent = seg ? `Ball ${i + 1} of ${bs.length} · ${MODES[playing.mode].name}`
+  $('#pTitle').textContent = seg ? `Ball ${numOf(i)} · ${MODES[playing.mode].name}`
     : playing.kind === 'ball' ? `Ball ${playing.no || ''} · ${MODES[playing.mode].name}` : MODES[playing.mode].name + (playing.imported ? ' · from Photos' : ` · ${playing.zoom || ZOOM[playing.mode]}x`);
   renderBalls(playing);
   syncScrub();
 }
+// Ball number to show: the session number if we know it, else its place in this video.
+const numOf = (i) => (ballNo && ballNo.i === i ? ballNo.no : i + 1);
 function renderBalls(c) {
   const box = $('#pBalls'), list = ballsOf(c);
   box.hidden = c.kind === 'ball';
@@ -444,30 +451,35 @@ $('#pBalls').addEventListener('click', async (e) => {
     bs.push({ t, thumb: '' }); bs.sort((x, y) => x.t - y.t);
     playing.balls = bs;
     await clips.update(playing.id, (c) => { const cur = ballsOf(c); if (!cur.some((x) => Math.abs(x.t - t) < 1.5)) { cur.push({ t, thumb: '' }); cur.sort((x, y) => x.t - y.t); } c.balls = cur; return c; });
+    ballNo = null;
     toast('Ball added. It starts 1 second before where you were.', 2200);
     setBall(bs.findIndex((x) => x.t === t));
   } else if (seg) {
     const gone = bs[seg.i].t;
     bs.splice(seg.i, 1); playing.balls = bs;
     await clips.update(playing.id, (c) => { c.balls = ballsOf(c).filter((x) => Math.abs(x.t - gone) > 0.01); return c; });
+    ballNo = null;
     toast('Removed. The whole clip is still saved.', 2000);
     setBall(null);
   }
 });
 // Coach tips (test): checks the chosen ball, or the bit of clip you are on.
+let coachReq = 0;
 $('#coachBtn').addEventListener('click', async () => {
   if (!playing) return;
+  const req = ++coachReq;
   pv.pause();
   const t = seg ? seg.start : playing.kind === 'ball' ? 0 : Math.max(0, pv.currentTime - 0.5);
   const show = (id, txt) => { const el = $(id); el.hidden = txt == null; if (txt != null) el.textContent = txt; };
   $('#coachTitle').className = 'sheet-title';
-  show('#coachTitle', seg ? `Ball ${seg.i + 1}` : playing.kind === 'ball' ? `Ball ${playing.no || ''}` : 'This bit of the clip');
+  show('#coachTitle', seg ? `Ball ${numOf(seg.i)}` : playing.kind === 'ball' ? `Ball ${playing.no || ''}` : 'This bit of the clip');
   ['#coachNum', '#coachText', '#coachDrill'].forEach((id) => show(id, null)); $('#coachPic').hidden = true; $('#coachMore').innerHTML = '';
   show('#coachStep', 'Getting the coach ready…');
   openSheet('coachSheet');
   try {
     const c = playing, i = seg ? seg.i : null;
     const r = await checkBall(url || c.src, t, c.mode, (m) => show('#coachStep', m));
+    if (req !== coachReq) return;   // a newer check was started: drop this one
     show('#coachStep', null);
     // Keep the result with the ball, for the session report.
     const v = verdictOf(r);
@@ -488,6 +500,7 @@ $('#coachBtn').addEventListener('click', async () => {
       d.append(b, s, n); $('#coachMore').append(d);
     });
   } catch (err) {
+    if (req !== coachReq) return;
     show('#coachStep', navigator.onLine ? "The coach couldn't start on this phone. Try again later." : 'The first time, the coach needs internet to download. Try again with Wi-Fi or data.');
   }
 });
@@ -536,29 +549,44 @@ async function renderReview() {
     d.innerHTML = tileHTML(it) + `<button class="rv-keep" aria-label="Keep ball ${it.no}">${rv.skip.has(it.key) ? '' : '✓'}</button>`;
     d.addEventListener('click', (e) => {
       if (e.target.closest('.rv-keep')) { rv.skip.has(it.key) ? rv.skip.delete(it.key) : rv.skip.add(it.key); return renderReview(); }
-      openPlayer(it.clip, it.i);
+      openPlayer(it.clip, it.i, it.no);
     });
     grid.append(d);
   });
   $('#rvPickLabel').hidden = !n;
   $('#rvWhole').hidden = !rv.parts.length;
+  if (rv.parts.length > 1) $('#rvWhole').textContent = `Watch the whole session (${rv.parts.length} parts)`;
   const keep = s.items.filter((it) => !rv.skip.has(it.key) && it.i !== null).length;
   const drop = s.items.filter((it) => rv.skip.has(it.key) && it.i === null).length;
   $('#rvSave').hidden = rv.parts.length ? !keep : !drop;
   $('#rvSave').textContent = rv.parts.length ? `Save ${keep} ball${keep === 1 ? '' : 's'}` : `Delete ${drop} unticked ball${drop > 1 ? 's' : ''}`;
 }
 $('#closeReview').addEventListener('click', () => { if (saving) return toast('Saving your balls… one moment.'); stopCoach(); $('#review').hidden = true; rv = null; if (current === 'clips') renderClips(); });
-$('#rvWhole').addEventListener('click', () => rv?.parts[0] && openPlayer(rv.parts[0]));
+// Watch the whole session: the first part first; tap again for the next part.
+$('#rvWhole').addEventListener('click', () => {
+  if (!rv?.parts.length) return;
+  const ps = [...rv.parts].sort((a, b) => (a.started || a.created) - (b.started || b.created));
+  rv.part = ((rv.part ?? -1) + 1) % ps.length;
+  openPlayer(ps[rv.part]);
+  if (ps.length > 1) toast(`Part ${rv.part + 1} of ${ps.length}`, 1500);
+});
 // The coach job: one at a time. stopCoach() asks it to stop after the current ball.
 let coachJob = null, saving = false;
 function stopCoach() { if (coachJob) coachJob.stop = true; }
+// Keep the screen on while the coach works or balls are saved.
+let awake = null;
+async function stayAwake(on) {
+  try { if (on && !awake) awake = await navigator.wakeLock?.request('screen'); else if (!on && awake) { await awake.release(); awake = null; } } catch { awake = null; }
+}
 async function coachSession() {
+  while (coachJob?.stop) await new Promise((r) => setTimeout(r, 100));   // an old job still finishing
   if (!rv || coachJob || saving) return;
   const job = coachJob = { stop: false }, me = rv, todo = rv.items.filter((it) => !it.coach);
   let k = 0, fails = 0, done = 0;
+  stayAwake(true);
   try {
     for (const it of todo) {
-      if (job.stop || rv !== me) break;           // left the session page, or saving
+      if (job.stop || rv !== me || document.hidden) break;   // left the page, saving, or app closed
       k++;
       me.msg = `Coach is watching ball ${it.no} (${k} of ${todo.length})…`;
       await renderReview();
@@ -575,27 +603,24 @@ async function coachSession() {
         });
         done++;
       } catch {
+        // Not saved, so the ball can be tried again later with the Coach button.
         fails++;
-        // If the very first balls fail, the coach itself can't load: stop and say why.
+        if (document.hidden) break;
         if (!done && fails >= 2) { toast(navigator.onLine ? "The coach couldn't start on this phone." : 'The coach needs internet the first time. Try again with Wi-Fi or data.', 3500); break; }
-        await clips.update(c.id, (x) => {
-          const v = { v: 'unsure', title: "Couldn't see clearly enough", number: '', drill: '', checks: [] };
-          if (it.i === null) x.coach = v; else { const cur = ballsOf(x), b = cur.find((y) => Math.abs(y.t - bt) < 0.01); if (!b) return null; b.coach = v; x.balls = cur; }
-          return x;
-        });
       } finally { URL.revokeObjectURL(u); }
     }
   } finally {
     me.msg = ''; coachJob = null;
-    closeChecker?.();
+    if (!saving) stayAwake(false);
+    closeChecker();
     if (rv === me) renderReview();
   }
 }
 $('#rvSummary').addEventListener('click', (e) => { if (e.target.closest('#rvCoach')) coachSession(); });
 $('#rvSave').addEventListener('click', async () => {
   if (!rv || saving) return;
-  saving = true;
-  try { await saveSession(rv); } finally { saving = false; if (rv) renderReview(); }
+  saving = true; stayAwake(true);
+  try { await saveSession(rv); } finally { saving = false; stayAwake(false); if (rv) renderReview(); }
 });
 async function saveSession(me) {
   // Let the coach finish its current ball first, so it can't write over the save.
@@ -691,7 +716,7 @@ $('#saveClip').addEventListener('click', async () => {
   if (!playing) return;
   if (!playing.blob) return toast('In the app, this saves the clip to your Photos.');
   if (seg && canCut()) {
-    const n = seg.i + 1, s = seg;
+    const n = numOf(seg.i), s = seg;
     $('#saveClip').disabled = true;
     toast(`Cutting out ball ${n}…`, 4500);
     try {

@@ -1,5 +1,5 @@
 // Offline shell for the Crease Cam app. Network first (with a short wait), cache as fallback.
-const CACHE = 'creasecam-app-v16';
+const CACHE = 'creasecam-app-v17';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'store.js', 'camera.js', 'balls.js', 'coach.js', 'clipcut.js', 'review.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const NET_WAIT = 3000; // at the nets with weak signal, don't hang: use the saved copy after 3 s
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
@@ -10,7 +10,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   // The coach checker (downloaded once) is kept so it works at nets with no signal.
-  if (/cdn\.jsdelivr\.net\/npm\/@mediapipe|storage\.googleapis\.com\/mediapipe-models/.test(e.request.url)) {
+  // Fonts are kept the same way, so the app never waits on them with weak signal.
+  if (/cdn\.jsdelivr\.net\/npm\/@mediapipe|storage\.googleapis\.com\/mediapipe-models|fonts\.googleapis\.com|fonts\.gstatic\.com/.test(e.request.url)) {
     e.respondWith(caches.open('creasecam-coach').then((c) => c.match(e.request).then((m) => m || fetch(e.request).then((r) => {
       if (r.ok && r.status === 200 && r.type !== 'opaque') c.put(e.request, r.clone());
       return r;
